@@ -11,14 +11,14 @@ export const englishAppContent: Record<AppSlug, AppEditorial> = {
     longDescription: 'Open one document or an entire workspace, find what you need instantly, and annotate without leaving a distinctly macOS interface.',
     compatibility: 'macOS 14 or later',
     architecture: 'Apple Silicon',
-    primaryScreenshot: { src: '/apps/iridescence-pdf-reader/reader-workspace-light.png', alt: 'Iridescence PDF Reader main window with a workspace, document, and inspector.', width: 2360, height: 1488, dark: { src: '/apps/iridescence-pdf-reader/reader-workspace-dark.png', width: 2360, height: 1488 } },
+    primaryScreenshot: { src: '/apps/iridescence-pdf-reader/reader-workspace-light.png', alt: 'Iridescence PDF Reader main window with a workspace, document, and inspector.', width: 2360, height: 1440, dark: { src: '/apps/iridescence-pdf-reader/reader-workspace-dark.png', width: 2360, height: 1440 } },
     screenshots: [
-      { src: '/apps/iridescence-pdf-reader/reader-workspace-light.png', alt: 'Iridescence PDF Reader workspace with its document list and search sidebar.', width: 2360, height: 1488, dark: { src: '/apps/iridescence-pdf-reader/reader-workspace-dark.png', width: 2360, height: 1488 }, caption: 'A document, its folder, and its navigation in one window.' },
-      { src: '/apps/iridescence-pdf-reader/tabs.png', alt: 'Several PDF documents open in native tabs.', width: 2360, height: 1488, dark: { src: '/apps/iridescence-pdf-reader/tabs-dark.png', width: 2360, height: 1488 }, caption: 'Each tab keeps its position, zoom level, and annotations.' },
-      { src: '/apps/iridescence-pdf-reader/annotations.png', alt: 'An annotation and the comments list in the inspector.', width: 2360, height: 1488, dark: { src: '/apps/iridescence-pdf-reader/annotations-dark.png', width: 1700, height: 1488 }, caption: 'Highlights, underlines, strikeouts, and PDFKit comments.' },
-      { src: '/apps/iridescence-pdf-reader/palette-command.png', alt: 'A command palette inspired by Spotlight.', width: 1240, height: 792, caption: 'Commands, search, files, and pages from the keyboard.' },
-      { src: '/apps/iridescence-pdf-reader/ocr-panel.png', alt: 'Text recognized by Apple Vision in the OCR panel.', width: 1280, height: 1000, caption: 'Text from a scanned page becomes selectable, copyable, and exportable.' },
-      { src: '/apps/iridescence-pdf-reader/settings.png', alt: 'Native Iridescence PDF Reader settings.', width: 1040, height: 846, caption: 'Reading, workspaces, and privacy remain configurable.' },
+      { src: '/apps/iridescence-pdf-reader/reader-workspace-light.png', alt: 'Iridescence PDF Reader workspace with its document list and page thumbnails.', width: 2360, height: 1440, dark: { src: '/apps/iridescence-pdf-reader/reader-workspace-dark.png', width: 2360, height: 1440 }, caption: 'A document, its folder, and its navigation in one window.' },
+      { src: '/apps/iridescence-pdf-reader/tabs.png', alt: 'Several PDF documents open in native tabs.', width: 2360, height: 1440, dark: { src: '/apps/iridescence-pdf-reader/tabs-dark.png', width: 2360, height: 1440 }, caption: 'Each tab keeps its position, zoom level, and annotations.' },
+      { src: '/apps/iridescence-pdf-reader/annotations.png', alt: 'An annotation and the comments list in the inspector.', width: 2360, height: 1440, dark: { src: '/apps/iridescence-pdf-reader/annotations-dark.png', width: 2360, height: 1440 }, caption: 'Highlights, underlines, strikeouts, and PDFKit comments.' },
+      { src: '/apps/iridescence-pdf-reader/palette-command.png', alt: 'A command palette inspired by Spotlight.', width: 1240, height: 814, caption: 'Commands, search, files, and pages from the keyboard.' },
+      { src: '/apps/iridescence-pdf-reader/ocr-panel.png', alt: 'Text recognized by Apple Vision in the OCR panel.', width: 1080, height: 840, caption: 'Text from a scanned page becomes selectable, copyable, and exportable.' },
+      { src: '/apps/iridescence-pdf-reader/settings.png', alt: 'Native Iridescence PDF Reader settings.', width: 1200, height: 800, dark: { src: '/apps/iridescence-pdf-reader/settings-dark.png', width: 1200, height: 800 }, caption: 'Reading, workspaces, and privacy remain configurable.' },
     ],
     features: [
       { title: 'Truly native', description: 'Rust talks directly to AppKit and PDFKit: no Electron and no web layer.' },
@@ -42,9 +42,9 @@ export const englishAppContent: Record<AppSlug, AppEditorial> = {
     longDescription: 'Cold-launch in under 100 ms with an ~8 MB memory footprint, stream 100 MB logs without blocking, and inspect Markdown, JSON trees, and RFC 4180 CSV tables side by side.',
     compatibility: 'macOS 13 or later',
     architecture: 'Apple Silicon and Intel',
-    primaryScreenshot: { src: '/apps/quickpad/quickpad-main.png', alt: 'QuickPad main window with a text document and the open documents sidebar.', width: 2480, height: 1300, dark: { src: '/apps/quickpad/quickpad-main-dark.png', width: 2480, height: 1300 } },
+    primaryScreenshot: { src: '/apps/quickpad/quickpad-main.png', alt: 'QuickPad window with a Markdown document and several tabs.', width: 2480, height: 1300, caption: 'QuickPad 1.2.0 preview', dark: { src: '/apps/quickpad/quickpad-main-dark.png', width: 2480, height: 1300 } },
     screenshots: [
-      { src: '/apps/quickpad/quickpad-main.png', alt: 'QuickPad text editor with the document sidebar open.', width: 2480, height: 1300, dark: { src: '/apps/quickpad/quickpad-main-dark.png', width: 2480, height: 1300 }, caption: 'An open Markdown document and the list of open files.' },
+      { src: '/apps/quickpad/quickpad-main.png', alt: 'QuickPad text editor with multiple tabs.', width: 2480, height: 1300, dark: { src: '/apps/quickpad/quickpad-main-dark.png', width: 2480, height: 1300 }, caption: 'An open Markdown document and an unsaved draft.' },
       { src: '/apps/quickpad/quickpad-json.png', alt: 'QuickPad JSON tree inspector with instant filtering and JSON path extraction.', width: 2480, height: 1300, dark: { src: '/apps/quickpad/quickpad-json-dark.png', width: 2480, height: 1300 }, caption: 'Interactive JSON hierarchy with instant filtering and path copying.' },
     ],
     features: [
