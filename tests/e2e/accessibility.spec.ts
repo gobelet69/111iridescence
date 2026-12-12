@@ -1,8 +1,9 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const routes = [
-  '/', '/apps', '/apps/iridescence-installer', '/apps/iridescence-pdf-reader', '/apps/mass-print', '/apps/resource-guard', '/apps/quickpad', '/about',
-  '/fr/', '/fr/apps', '/fr/apps/iridescence-installer', '/fr/apps/iridescence-pdf-reader', '/fr/apps/mass-print', '/fr/apps/resource-guard', '/fr/apps/quickpad', '/fr/a-propos',
+  '/', '/apps', '/apps/iridescence-pdf-reader', '/apps/quickpad', '/about',
+  '/fr/', '/fr/apps', '/fr/apps/iridescence-pdf-reader', '/fr/apps/quickpad', '/fr/a-propos',
 ];
 
 test('current public pages have landmarks, ordered headings, intrinsic images, and no runtime errors', async ({ page }) => {
@@ -43,6 +44,7 @@ test('keyboard entry exposes a high-visibility skip link', async ({ page }, test
   await expect(skip).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#contenu$/);
+  await expect(page.getByRole('main')).toBeFocused();
 });
 
 test('all internal links exposed by current public pages resolve', async ({ page, request }) => {
@@ -62,11 +64,11 @@ test('the personal story remains complete without JavaScript', async ({ browser 
   const page = await context.newPage();
   await page.goto('/fr/a-propos');
 
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Curieux de nature.');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('À propos de 111iridescence');
   for (const id of ['explorations', 'ai-process', 'identity', 'closing']) {
     await expect(page.locator(`#${id}`)).toBeVisible();
   }
-  await expect(page.getByRole('link', { name: 'Découvrir mes applications' })).toHaveAttribute('href', '/fr/apps');
+  await expect(page.getByRole('link', { name: 'Voir les applications' })).toHaveAttribute('href', '/fr/apps');
   await expect(page.getByRole('link', { name: 'Voir mes projets sur GitHub' }))
     .toHaveAttribute('href', 'https://github.com/gobelet69');
   await context.close();
@@ -90,6 +92,22 @@ for (const viewport of [
       await page.goto(route);
       const widths = await page.evaluate(() => ({ client: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
       expect(widths.scroll, `${route} at ${viewport.width}px`).toBeLessThanOrEqual(widths.client);
+    }
+  });
+}
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`all twelve public views pass automated WCAG AA checks in ${theme} mode`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ colorScheme: theme });
+    await page.route('**/api/releases/**', (route) => route.fulfill({ json: { available: false } }));
+    for (const route of [...routes, '/404', '/fr/404']) {
+      await page.goto(route);
+      await page.evaluate(() => document.fonts.ready);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations.map(({ id, nodes }) => ({ id, targets: nodes.map(({ target }) => target) })), route).toEqual([]);
     }
   });
 }

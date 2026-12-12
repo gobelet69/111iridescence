@@ -22,6 +22,7 @@ export function localeFromPath(pathname: string): Locale {
 }
 
 function routeIdentity(pathname: string): { page: PageKey; slug?: AppSlug } {
+  pathname = pathname.replace(/\/$/, '') || '/';
   const locale = localeFromPath(pathname);
   const localized = routes[locale];
   if (pathname === localized.home || pathname === localized.home.replace(/\/$/, '')) return { page: 'home' };
@@ -50,7 +51,7 @@ const dictionaries = {
     portal: 'Portal',
   },
   fr: {
-    nav: { apps: 'Mes apps', about: 'À propos' },
+    nav: { apps: 'Apps', about: 'À propos' },
     language: { label: 'Langue', en: 'English', fr: 'Français' },
     skipToContent: 'Aller au contenu',
     footerNavigation: 'Liens secondaires',

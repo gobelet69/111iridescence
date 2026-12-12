@@ -1,7 +1,7 @@
 ---
 import type { AppDefinition } from '../../data/apps';
 import type { Locale } from '../../i18n';
-import { pageCopy } from '../../i18n/pages';
+import { releaseCopy } from '../../i18n/pages';
 
 interface Props {
   app: AppDefinition;
@@ -11,24 +11,24 @@ interface Props {
 
 const { app, locale, variant = 'full' } = Astro.props;
 const buttonOnly = variant === 'button';
-const copy = pageCopy(locale).product;
+const copy = releaseCopy(locale);
 ---
 
 <div class:list={['release-download', variant === 'compact' && 'release-download--compact']} data-release-panel={app.slug}>
-  <a
-    class="button button--primary"
-    href={`https://github.com/${app.repository}/releases`}
-    data-release-state="fallback"
-    data-release-slug={app.slug}
-    data-release-role="link"
-  >{copy.viewReleases}</a>
+  <div class="actions">
+    <a
+      class="button button--primary"
+      href={`https://github.com/${app.repository}/releases`}
+      data-release-state="fallback"
+      data-release-slug={app.slug}
+      data-release-role="link"
+    ><span data-release-label>{copy.viewReleases}</span><span class="sr-only"> {app.name}</span></a>
+    <slot />
+  </div>
   {!buttonOnly && (
     <div class="release-download__details type-metadata" aria-live="polite">
       <span data-release-slug={app.slug} data-release-role="version">{copy.autoVersion}</span>
-      <span aria-hidden="true">·</span>
-      <span data-release-slug={app.slug} data-release-role="format">{app.architecture}</span>
-      <span aria-hidden="true">·</span>
-      <span>{app.compatibility}</span>
+      <span data-release-slug={app.slug} data-release-role="format"></span>
     </div>
   )}
   <p

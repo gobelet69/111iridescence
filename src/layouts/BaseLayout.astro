@@ -3,7 +3,12 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { SITE } from '../config/site';
 import { getAlternatePath, type Locale, ui } from '../i18n';
-import '../styles/global.css';
+import '@fontsource/crimson-pro/latin-500.css';
+import '@fontsource/pt-sans/latin-400.css';
+import '@fontsource/pt-sans/latin-700.css';
+import '@fontsource/pt-mono/latin-400.css';
+import '../styles/editorial.css';
+import type { AppSlug } from '../data/apps';
 
 interface Props {
   title: string;
@@ -13,6 +18,8 @@ interface Props {
   locale?: Locale;
   alternatePath?: string;
   canonicalPath?: string;
+  appSlug?: AppSlug;
+  notFound?: boolean;
 }
 
 const {
@@ -23,6 +30,8 @@ const {
   locale = 'en',
   alternatePath = getAlternatePath(Astro.url.pathname),
   canonicalPath = Astro.url.pathname,
+  appSlug,
+  notFound = false,
 } = Astro.props;
 const documentTitle = title === SITE.title ? SITE.title : `${title} — ${SITE.title}`;
 const canonicalUrl = new URL(canonicalPath, SITE.origin);
@@ -38,9 +47,63 @@ const shell = ui(locale);
 <html lang={locale}>
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link id="site-icon" rel="icon" type="image/png" sizes="48x48" href="/favicon-111.png?v=2" />
+    <meta name="theme-color" content="#FAF9F9" />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const system = matchMedia('(prefers-color-scheme: dark)');
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        let preference;
+        try {
+          preference = localStorage.getItem('iridescence-theme');
+          if (location.pathname === '/' && localStorage.getItem('iridescence-language') === 'fr') {
+            location.replace('/fr/' + location.search + location.hash);
+          }
+        } catch { /* The site still works when storage is disabled. */ }
+
+        function apply(dark) {
+          root.classList.toggle('dark', dark);
+          for (const screenshot of document.querySelectorAll('[data-dark-screenshot]')) {
+            screenshot.media = dark ? 'all' : 'not all';
+          }
+          themeColor.content = dark ? '#121414' : '#FAF9F9';
+          document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(dark));
+        }
+
+        function sync() {
+          apply(preference === 'dark' || (preference !== 'light' && system.matches));
+        }
+
+        sync();
+        system.addEventListener('change', sync);
+        document.addEventListener('DOMContentLoaded', () => {
+          const button = document.querySelector('[data-theme-toggle]');
+          sync();
+          button.hidden = false;
+          button.addEventListener('click', () => {
+            preference = root.classList.contains('dark') ? 'light' : 'dark';
+            try { localStorage.setItem('iridescence-theme', preference); } catch { /* Use the current page state. */ }
+            sync();
+          });
+          for (const link of document.querySelectorAll('[data-language-link]')) {
+            const target = new URL(link.href);
+            target.search = location.search;
+            target.hash = location.hash;
+            link.href = target.pathname + target.search + target.hash;
+            link.addEventListener('click', () => {
+              try { localStorage.setItem('iridescence-language', link.hreflang); } catch { /* Use the localised URL. */ }
+            });
+          }
+        });
+        addEventListener('pageshow', (event) => {
+          if (!event.persisted) return;
+          try { preference = localStorage.getItem('iridescence-theme'); } catch { /* Use the current page state. */ }
+          sync();
+        });
+      })();
+    </script>
+    <link rel="apple-touch-icon" href={appSlug ? `/apps/${appSlug}/apple-touch-icon.png` : "/apple-touch-icon.png"} />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
@@ -48,20 +111,7 @@ const shell = ui(locale);
     <link rel="alternate" hreflang="en" href={englishUrl} />
     <link rel="alternate" hreflang="fr" href={frenchUrl} />
     <link rel="alternate" hreflang="x-default" href={englishUrl} />
-    <link
-      rel="preload"
-      href="/fonts/0xProtoNerdFont-Regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
-    />
-    <link
-      rel="preload"
-      href="/fonts/0xProtoNerdFont-Bold.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin="anonymous"
-    />
+    {notFound && <meta name="robots" content="noindex" />}
     <meta property="og:type" content={type} />
     <meta property="og:locale" content={locale === 'fr' ? 'fr_FR' : 'en_US'} />
     <meta property="og:locale:alternate" content={locale === 'fr' ? 'en_US' : 'fr_FR'} />
@@ -79,20 +129,8 @@ const shell = ui(locale);
     <a class="skip-link" href="#contenu">{shell.skipToContent}</a>
     <div class="site-frame">
       <SiteHeader locale={locale} currentPath={canonicalPath} alternatePath={`${alternateUrl.pathname}${alternateUrl.search}${alternateUrl.hash}`} />
-      <main id="contenu"><slot /></main>
-      <SiteFooter locale={locale} />
+      <main id="contenu" tabindex="-1" class:list={[notFound && "flex items-center"]}><slot /></main>
+      <SiteFooter locale={locale} alternatePath={alternatePath} />
     </div>
   </body>
 </html>
-
-<style>
-  .site-frame {
-    display: flex;
-    min-height: 100dvh;
-    flex-direction: column;
-  }
-
-  main {
-    flex: 1;
-  }
-</style>

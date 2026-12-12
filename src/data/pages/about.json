@@ -1,8 +1,8 @@
 {
-  "eyebrow": "Derrière 111iridescence",
-  "title": "Curieux de nature.",
+  "eyebrow": "Le studio",
+  "title": "À propos de 111iridescence",
   "description": "À propos de 111iridescence : développement d’applications macOS, cybersécurité, systèmes et création avec l’intelligence artificielle.",
-  "intro": "Je m’intéresse à l’informatique depuis l’enfance. Après des études supérieures en informatique avec une spécialisation en cybersécurité, je poursuis aujourd’hui un Master en cybersécurité. En dehors des cours, je développe des applications macOS et j’expérimente avec les systèmes, les réseaux et mes propres serveurs.",
+  "intro": "111iridescence est mon projet de développement indépendant. J’y conçois de petites applications macOS natives, dont Iridescence PDF Reader et QuickPad, en m’appuyant sur mon parcours en informatique, en cybersécurité et en ingénierie des systèmes.",
   "sections": [
     {
       "id": "development",
@@ -12,7 +12,7 @@
     {
       "id": "cybersecurity",
       "title": "Cybersécurité.",
-      "body": "Mon Master prolonge mon intérêt pour la cryptographie, les systèmes, les réseaux, les protocoles, l’IoT, l’analyse de trafic et l’investigation numérique. J’aime comprendre comment un système fonctionne, comment il peut échouer et comment mieux le protéger."
+      "body": "Après des études supérieures en informatique avec une spécialisation en cybersécurité, je poursuis un Master en cybersécurité. Je travaille sur la cryptographie, les systèmes, les réseaux, les protocoles, l’IoT, l’analyse de trafic et l’investigation numérique."
     },
     {
       "id": "systems",

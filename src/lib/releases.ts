@@ -76,10 +76,7 @@ function matchesPolicy(name: string, policy: AcceptedAsset): boolean {
           && (normalized.includes('arm64')
             || normalized.includes('apple-silicon')
             || normalized.includes('universal')))
-        || normalized.includes('resourceguard')
-        || normalized.includes('resource-guard')
         || normalized.includes('quickpad')
-        || normalized.includes('installer')
       );
   }
   return normalized.endsWith('.zip')

@@ -1,0 +1,89 @@
+---
+import type { AppDefinition } from '../../data/apps';
+import { alternateLocale, getRoute, type Locale } from '../../i18n';
+import { editorialCopy } from '../../i18n/editorial';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AppIcon from '../apps/AppIcon.astro';
+import AppScreenshot from '../apps/AppScreenshot.astro';
+import ProductJsonLd from '../apps/ProductJsonLd.astro';
+import ReleaseDownload from '../apps/ReleaseDownload.astro';
+
+interface Props { app: AppDefinition; locale: Locale }
+const { app, locale } = Astro.props;
+const copy = editorialCopy(locale);
+const content = copy.apps[app.slug];
+const releases = `https://github.com/${app.repository}/releases`;
+const specs = 'specTitle' in content ? [app.compatibility, app.architecture, content.fileHandling, content.operation] : [];
+---
+
+<BaseLayout
+  title={app.name}
+  description={content.intro}
+  image={app.seo.image}
+  locale={locale}
+  appSlug={app.slug}
+  canonicalPath={getRoute(locale, 'product', app.slug)}
+  alternatePath={getRoute(alternateLocale(locale), 'product', app.slug)}
+>
+  <ProductJsonLd app={app} locale={locale} description={content.intro} />
+
+  <section id="overview" class="editorial section border-b rule">
+    <div class="editorial-grid">
+      <div class="flex flex-col items-start gap-gutter-md lg:col-span-5">
+        <div class="flex items-center gap-gutter-md">
+          <AppIcon app={app} />
+          <p class="eyebrow">{content.heading}</p>
+        </div>
+        <h1 id={app.slug === "quickpad" ? "speed" : undefined}>{app.name}</h1>
+        <p class="lead">{content.intro}</p>
+        <div id="download" class="w-full border-y rule py-gutter-md">
+          <p class="meta flex flex-wrap justify-between gap-gutter-xs">
+            <span>{app.architecture}</span><span>{app.compatibility}</span>
+          </p>
+          <div class="mt-gutter-md">
+            <ReleaseDownload app={app} locale={locale}>
+              <a class="button" href={releases}>{copy.releaseNotes}<span aria-hidden="true">↗</span></a>
+            </ReleaseDownload>
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-7">
+        <AppScreenshot screenshot={app.primaryScreenshot} eager />
+      </div>
+    </div>
+  </section>
+
+  <div class="editorial section" id="gallery">
+    {content.sections.map((section) => {
+      const screenshot = app.screenshots.find(({ src }) => src.endsWith('/' + section.image));
+      return (
+        <section id={section.id} class="editorial-grid editorial-row">
+          <div class="lg:col-span-4">
+            <p class="eyebrow mb-gutter-xs">{section.label}</p>
+            <h2 class="font-headline text-headline-md">{section.title}</h2>
+          </div>
+          <div class="lg:col-span-8">
+            <p id={section.id === "analysis" ? "reading" : section.id === "workspaces" ? "command-palette" : undefined} class="lead mb-gutter-md">{section.body}</p>
+            {screenshot && <div id={section.id === "analysis" ? "ocr" : undefined}><AppScreenshot screenshot={screenshot} /></div>}
+          </div>
+        </section>
+      );
+    })}
+    {'specTitle' in content && (
+      <section id="specifications" class="editorial-grid editorial-row">
+        <div class="lg:col-span-4">
+          <p class="eyebrow mb-gutter-xs">{content.specLabel}</p>
+          <h2 class="font-headline text-headline-md">{content.specTitle}</h2>
+        </div>
+        <dl id="integrity" class="border-y rule lg:col-span-8">
+          {copy.specs.map((label, index) => (
+            <div class="grid gap-gutter-sm py-gutter-md [&+div]:border-t rule sm:grid-cols-3">
+              <dt class="text-label-lg">{label}</dt>
+              <dd class="text-[var(--muted)] sm:col-span-2">{specs[index]}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    )}
+  </div>
+</BaseLayout>

@@ -6,15 +6,16 @@ import { getRoute, type Locale } from '../../i18n';
 interface Props {
   app: AppDefinition;
   locale: Locale;
+  description?: string;
 }
 
-const { app, locale } = Astro.props;
+const { app, locale, description = app.seo.description } = Astro.props;
 const data = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: app.name,
-  description: app.seo.description,
-  applicationCategory: app.slug === 'iridescence-installer' || app.slug === 'mass-print' || app.slug === 'resource-guard' ? 'UtilitiesApplication' : app.slug === 'quickpad' ? 'DeveloperApplication' : 'BusinessApplication',
+  description,
+  applicationCategory: app.slug === 'quickpad' ? 'DeveloperApplication' : 'BusinessApplication',
   operatingSystem: app.compatibility,
   url: new URL(getRoute(locale, 'product', app.slug), SITE.origin).href,
   image: new URL(app.seo.image, SITE.origin).href,

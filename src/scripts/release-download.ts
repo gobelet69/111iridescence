@@ -38,7 +38,8 @@ function applyAvailableRelease(root: ParentNode, slug: string, release: Availabl
     link.setAttribute('href', release.downloadUrl);
     link.setAttribute('aria-disabled', 'false');
     link.setAttribute('data-release-state', 'available');
-    link.textContent = copy.download;
+    const label = link.querySelector('[data-release-label]') ?? link;
+    label.textContent = copy.download;
   }
   for (const version of targets(root, slug, 'version')) version.textContent = `${copy.version} ${release.version}`;
   const formatLabel = /^(DMG universel|Universal DMG)$/i.test(release.format)

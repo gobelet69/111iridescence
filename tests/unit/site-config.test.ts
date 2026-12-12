@@ -11,7 +11,7 @@ describe('public site contract', () => {
       profile: 'Focused, native macOS software that respects your data.',
     });
     expect([getRoute('en', 'apps'), getRoute('en', 'about')]).toEqual(['/apps', '/about']);
-    expect([ui('fr').nav.apps, ui('fr').nav.about]).toEqual(['Mes apps', 'À propos']);
+    expect([ui('fr').nav.apps, ui('fr').nav.about]).toEqual(['Apps', 'À propos']);
     expect(PORTAL_ORIGIN).toBe('https://portail.111iridescence.org');
     expect(PORTAL_LINK).toEqual({ href: 'https://portail.111iridescence.org/', label: 'Portail' });
   });

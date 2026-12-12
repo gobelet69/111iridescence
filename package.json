@@ -26,13 +26,18 @@
     "@astrojs/mdx": "7.0.8",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.5",
+    "@fontsource/crimson-pro": "^5.3.1",
+    "@fontsource/pt-mono": "^5.3.1",
+    "@fontsource/pt-sans": "^5.3.1",
     "astro": "7.4.12"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.62.1",
+    "tailwindcss": "^3.4.19",
     "typescript": "6.0.3",
     "vitest": "4.1.12",
-    "wrangler": "4.164.0"
+    "wrangler": "4.173.1"
   }
 }

@@ -26,14 +26,14 @@ function contrastRatio(foreground: string, background: string) {
 
 test('renders the anonymous public identity and discreet portal link', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: '111iridescence.' })).toHaveAttribute('href', '/');
+  await expect(page.getByRole('link', { name: '111iridescence' })).toHaveAttribute('href', '/');
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toContainText('Apps');
   await expect(page.getByRole('navigation', { name: 'Main navigation' })).toContainText('About');
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Portal' })).toHaveAttribute('href', 'https://portail.111iridescence.org/');
   await expect(page.locator('body')).not.toContainText(/Théo|Deville/i);
 });
 
-test('uses the identity typeface for navigation and the system typeface for product titles', async ({ page }) => {
+test('uses the Stitch typefaces for display, editorial labels and navigation', async ({ page }) => {
   await page.goto('/');
 
   const displayElements = [
@@ -42,21 +42,22 @@ test('uses the identity typeface for navigation and the system typeface for prod
   ];
 
   const bodyFont = await page.locator('body').evaluate((element) => getComputedStyle(element).fontFamily);
-  expect(bodyFont).not.toContain('0xProto NF');
-  const title = page.getByRole('heading', { level: 3, name: 'Iridescence PDF Reader', exact: true });
-  await expect(title).toHaveCSS('font-family', bodyFont);
+  expect(bodyFont).toContain('PT Sans');
+  const title = page.getByRole('heading', { level: 2, name: 'Iridescence PDF Reader', exact: true });
+  await expect(title).toHaveCSS('font-family', /Crimson Pro/);
+  await expect(page.locator('main .eyebrow').first()).toHaveCSS('font-family', /PT Mono/);
 
   for (const element of displayElements) {
     await expect(element).toBeVisible();
     const fontFamily = await element.evaluate((node) => getComputedStyle(node).fontFamily);
-    expect(fontFamily).toContain('0xProto NF');
+    expect(fontFamily).toContain('PT Sans');
   }
 });
 
 test('shows a focus indicator with at least 3:1 contrast', async ({ page }) => {
   await page.goto('/');
 
-  const brandLink = page.getByRole('link', { name: '111iridescence.' });
+  const brandLink = page.getByRole('link', { name: '111iridescence' });
   await brandLink.focus();
   await expect(brandLink).toBeFocused();
 
@@ -120,8 +121,8 @@ test('publishes self-canonical bilingual metadata with English as x-default', as
 
 test('localizes SoftwareApplication URLs for both product trees', async ({ page }) => {
   for (const [path, expectedUrl] of [
-    ['/apps/mass-print', 'https://111iridescence.org/apps/mass-print'],
-    ['/fr/apps/mass-print', 'https://111iridescence.org/fr/apps/mass-print'],
+    ['/apps/quickpad', 'https://111iridescence.org/apps/quickpad'],
+    ['/fr/apps/quickpad', 'https://111iridescence.org/fr/apps/quickpad'],
   ]) {
     await page.goto(path);
     const source = await page.locator('script[type="application/ld+json"]').textContent();

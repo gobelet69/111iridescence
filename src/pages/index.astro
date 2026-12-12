@@ -1,111 +1,77 @@
 ---
 import AppIcon from '../components/apps/AppIcon.astro';
-import PixelHero from '../components/PixelHero.astro';
 import ProductShowcase from '../components/apps/ProductShowcase.astro';
 import { SITE } from '../config/site';
 import { getApps } from '../data/apps';
-import { getRoute, type Locale } from '../i18n';
-import { pageCopy } from '../i18n/pages';
+import { alternateLocale, getRoute, type Locale } from '../i18n';
+import { editorialCopy } from '../i18n/editorial';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
 interface Props { locale?: Locale }
 const { locale = 'en' } = Astro.props;
-const copy = pageCopy(locale).home;
+const copy = editorialCopy(locale);
+const { home, index } = copy;
 const apps = getApps(locale);
 ---
 
-<BaseLayout title={SITE.title} description={copy.description} locale={locale} alternatePath={getRoute(locale === 'en' ? 'fr' : 'en', 'home')}>
-  <script type="application/ld+json" is:inline set:html={JSON.stringify({
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': `${SITE.origin}/#organization`,
-        name: '111iridescence',
-        url: SITE.origin,
-        logo: `${SITE.origin}/favicon.png`,
-        description: copy.lead,
-      },
-      {
-        '@type': 'WebSite',
-        '@id': `${SITE.origin}/#website`,
-        url: SITE.origin,
-        name: '111iridescence',
-        publisher: {
-          '@id': `${SITE.origin}/#organization`,
-        },
-        inLanguage: ['en', 'fr'],
-      },
-    ],
-  })} />
-  <PixelHero />
-
-  <section id="apps" class="apps-section" aria-labelledby="apps-title">
-    <div class="container">
-      <div class="apps-banner">
-        <header class="apps-heading">
-          <div>
-            <h2 id="apps-title">{copy.title}</h2>
-            <p class="apps-lead">{copy.lead}</p>
-          </div>
-          <a class="button button--secondary" href={getRoute(locale, 'apps')}>{copy.allApps}</a>
-        </header>
-        <nav class="app-index" aria-label={locale === 'fr' ? 'Accès direct aux applications' : 'Direct app access'}>
-          {apps.map((app) => (
-            <a href={getRoute(locale, 'product', app.slug)}>
-              <AppIcon app={app} size="small" />
-              <span>{app.shortName}</span>
-            </a>
-          ))}
-        </nav>
+<BaseLayout title={SITE.title} description={home.lead} locale={locale} canonicalPath={getRoute(locale, 'home')} alternatePath={getRoute(alternateLocale(locale), 'home')}>
+  <section class="editorial section border-b rule">
+    <div class="editorial-grid">
+      <div class="flex flex-col gap-gutter-md lg:col-span-5">
+        <p class="eyebrow">{home.eyebrow}</p>
+        <h1>{home.title}</h1>
+        <p class="lead">{home.lead}</p>
+        <div class="actions pt-gutter-xs">
+          <a class="button button--primary" href={getRoute(locale, 'apps')}>{home.browse}<span aria-hidden="true">→</span></a>
+          <a class="text-link text-link--inline" href={getRoute(locale, 'about')}>{home.about}</a>
+        </div>
       </div>
-      {apps.map((app, index) => <ProductShowcase app={app} index={index} locale={locale} />)}
+      <div class="lg:col-span-7">
+        <table class="app-index w-full text-start">
+          <thead class="eyebrow border-b rule">
+            <tr>
+              <th scope="col">{index.app}</th>
+              <th scope="col">{index.platform}</th>
+              <th scope="col" class="text-end">{index.release}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {apps.map((app) => (
+              <tr class="border-b rule">
+                <th scope="row">
+                  <a class="index-product" href={getRoute(locale, 'product', app.slug)}>
+                    <AppIcon app={app} size="index" />
+                    <span>
+                      <span class="block text-title-md">{app.name}</span>
+                      <span class="block text-body-md text-[var(--muted)]">{copy.apps[app.slug].summary}</span>
+                    </span>
+                  </a>
+                </th>
+                <td class="meta">{app.slug === 'quickpad' ? `${index.universal} · 13+` : 'Apple Silicon · 14+'}</td>
+                <td class="meta text-end text-[var(--primary)]">{index.public}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
+
+  <section id="apps" class="editorial section" aria-label={copy.catalog.title}>
+    {apps.map((app, index) => <ProductShowcase app={app} index={index} locale={locale} />)}
+  </section>
+
 </BaseLayout>
 
 <style>
-  .apps-section { padding-block: var(--space-5) var(--space-8); }
-
-  .apps-banner {
-    margin-block-end: var(--space-5);
-    padding: clamp(1rem, 3vw, 2rem);
-    border-radius: var(--radius-large);
-    background: var(--line-subtle);
+  th, td { padding-block: 0.5rem; padding-inline-end: 0.5rem; text-align: start; }
+  th { font-weight: inherit; }
+  th:last-child, td:last-child { padding-inline-end: 0; text-align: end; }
+  tbody th { width: 58%; }
+  .index-product { display: flex; align-items: center; gap: 0.5rem; padding-block: 0.5rem; }
+  .index-product:hover .text-title-md { text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 29rem) {
+    .index-product { align-items: flex-start; }
+    .index-product :global(.app-icon img) { width: 32px; height: 32px; }
   }
-
-  .apps-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-block-end: var(--space-4);
-  }
-
-  h2 { margin: 0; font-size: var(--step-3); }
-  .apps-lead { margin: var(--space-2) 0 0; color: var(--muted); }
-
-  .app-index {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .app-index a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: var(--space-2);
-    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--paper-strong);
-    font-size: var(--step--1);
-    font-weight: 650;
-    text-decoration: none;
-  }
-
-  .app-index a:hover { border-color: var(--blue-text); color: var(--blue-text); }
-  .app-index :global(.app-icon) { width: 1.75rem; height: 1.75rem; filter: none; }
 </style>

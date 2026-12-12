@@ -6,6 +6,8 @@ const INTERNAL_PORTAL_PREFIX = "/_portal";
 const ADMIN_PREFIX = "/admin";
 const RELEASE_API_PREFIX = "/api/releases";
 const RETIRED_PUBLIC_ROOTS = Object.freeze(["/blog", "/tags", "/projets"]);
+const RETIRED_APP_PATH = /^\/(fr\/)?apps\/(?:iridescence-installer|mass-print|resource-guard)\/?$/;
+const PUBLIC_NOT_FOUND_PATH = /^\/(fr\/)?404(?:\/|\.html)?$/;
 const LEGACY_ROOTS = Object.freeze([
   "/auth", "/converter", "/courses", "/dashboard", "/editor", "/feed",
   "/habits", "/pdf", "/todo", "/vault",
@@ -320,6 +322,15 @@ export default {
     }
     if (isRetiredPublicPath(url.pathname)) {
       return redirectRetiredPublicRoute(request);
+    }
+    const retiredApp = url.pathname.match(RETIRED_APP_PATH);
+    if (retiredApp) {
+      const catalogue = retiredApp[1] ? '/fr/apps' : '/apps';
+      return Response.redirect(new URL(catalogue + url.search, url.origin), 308);
+    }
+    const explicitNotFound = url.pathname.match(PUBLIC_NOT_FOUND_PATH);
+    if (explicitNotFound) {
+      return publicNotFound(request, env, explicitNotFound[1] ? '/fr/404/' : '/404.html');
     }
     const response = await env.ASSETS.fetch(request);
     if (response.status === 404 && hasPathPrefix(url.pathname, '/fr')) {

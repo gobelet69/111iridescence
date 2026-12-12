@@ -8,16 +8,16 @@ import { getApp } from '../../src/data/apps';
 
 describe('product presentation primitives', () => {
   it('renders intrinsic, lazy authentic screenshots by default', async () => {
-    const app = getApp('mass-print');
+    const app = getApp('quickpad');
     const container = await AstroContainer.create();
     const html = await container.renderToString(AppScreenshot, {
       props: { screenshot: app.primaryScreenshot },
     });
 
-    expect(html).toContain('src="/apps/mass-print/mass-print-main.png"');
-    expect(html).toContain('width="2080"');
-    expect(html).toContain('height="1440"');
-    const png = await readFile(new URL('../../public/apps/mass-print/mass-print-main.png', import.meta.url));
+    expect(html).toContain('src="/apps/quickpad/quickpad-main.png"');
+    expect(html).toContain('width="2480"');
+    expect(html).toContain('height="1300"');
+    const png = await readFile(new URL('../../public/apps/quickpad/quickpad-main.png', import.meta.url));
     expect(png.readUInt32BE(16)).toBe(app.primaryScreenshot.width);
     expect(png.readUInt32BE(20)).toBe(app.primaryScreenshot.height);
     expect(html).toContain('loading="lazy"');
@@ -30,18 +30,18 @@ describe('product presentation primitives', () => {
     const container = await AstroContainer.create();
     const html = await container.renderToString(ReleaseDownload, { props: { app, locale: 'fr' } });
 
-    expect(html).toContain('Voir les releases sur GitHub');
+    expect(html).toContain('Voir les versions sur GitHub');
     expect(html).toContain('href="https://github.com/gobelet69/iridecence-pdf-reader/releases"');
     expect(html).toContain('data-release-role="status"');
     expect(html).toContain('data-release-role="retry"');
     expect(html).toContain('data-release-slug="iridescence-pdf-reader"');
     expect(html).toContain('data-release-role="link"');
-    expect(html).toContain('Version détectée automatiquement');
+    expect(html).toContain('Dernière version publique sur GitHub');
     expect(html).not.toContain('aria-disabled="true"');
   });
 
   it('keeps release details and omits notes in the compact product control', async () => {
-    const app = getApp('mass-print');
+    const app = getApp('quickpad');
     const container = await AstroContainer.create();
     const html = await container.renderToString(ReleaseDownload, {
       props: { app, locale: 'en', variant: 'compact' },
@@ -53,7 +53,7 @@ describe('product presentation primitives', () => {
   });
 
   it('emits SoftwareApplication JSON-LD from the catalog', async () => {
-    const app = getApp('mass-print');
+    const app = getApp('quickpad');
     const container = await AstroContainer.create();
     const html = await container.renderToString(ProductJsonLd, { props: { app, locale: 'fr' } });
     const script = html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
@@ -63,10 +63,10 @@ describe('product presentation primitives', () => {
     expect(data).toMatchObject({
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
-      name: 'Mass Print',
+      name: 'QuickPad',
       operatingSystem: 'macOS 13 ou version ultérieure',
-      applicationCategory: 'UtilitiesApplication',
+      applicationCategory: 'DeveloperApplication',
     });
-    expect(data.url).toBe('https://111iridescence.org/fr/apps/mass-print');
+    expect(data.url).toBe('https://111iridescence.org/fr/apps/quickpad');
   });
 });

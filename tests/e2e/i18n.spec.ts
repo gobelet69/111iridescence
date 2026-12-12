@@ -1,67 +1,55 @@
 import { expect, test } from '@playwright/test';
 
-const routes = [
-  ['/', 'en', 'My apps'],
-  ['/apps', 'en', 'Apps for macOS'],
-  ['/about', 'en', 'Curious by nature.'],
-  ['/fr/', 'fr', 'Mes apps'],
-  ['/fr/apps', 'fr', 'Apps pour macOS'],
-  ['/fr/a-propos', 'fr', 'Curieux de nature.'],
+const pairs = [
+  ['/', '/fr/', 'Small tools. Native to your Mac.', 'Des outils simples, natifs sur Mac.'],
+  ['/apps', '/fr/apps', 'Applications', 'Applications'],
+  ['/about', '/fr/a-propos', 'About 111iridescence', 'À propos de 111iridescence'],
+  ['/apps/iridescence-pdf-reader', '/fr/apps/iridescence-pdf-reader', 'Iridescence PDF Reader', 'Iridescence PDF Reader'],
+  ['/apps/quickpad', '/fr/apps/quickpad', 'QuickPad', 'QuickPad'],
+  ['/404', '/fr/404', 'Page not found', 'Page introuvable'],
 ] as const;
 
-for (const [path, locale, heading] of routes) {
-  test(`${path} renders directly in ${locale}`, async ({ page }) => {
-    const response = await page.goto(path);
-    expect(response?.status()).toBe(200);
-    await expect(page.locator('html')).toHaveAttribute('lang', locale);
-    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+for (const [english, french, englishTitle, frenchTitle] of pairs) {
+  test(`${english} switches locale in both directions and keeps query and fragment`, async ({ page }) => {
+    const suffix = '?source=switch#contenu';
+    await page.goto(english + suffix);
+    const header = page.getByRole('banner');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(englishTitle);
+    await expect(header.getByRole('link', { name: 'FR · Français' })).toHaveAttribute('href', french + suffix);
+    await header.getByRole('link', { name: 'FR · Français' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(frenchTitle);
+    await expect(header.getByRole('link', { name: 'EN · English' })).toHaveAttribute('href', english + suffix);
+    await header.getByRole('link', { name: 'EN · English' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(englishTitle);
   });
 }
 
-test('language selector preserves home, catalog, about and product pages', async ({ page }) => {
-  for (const [english, french] of [
-    ['/', '/fr/'],
-    ['/apps', '/fr/apps'],
-    ['/about', '/fr/a-propos'],
-    ['/apps/iridescence-installer', '/fr/apps/iridescence-installer'],
-    ['/apps/iridescence-pdf-reader', '/fr/apps/iridescence-pdf-reader'],
-    ['/apps/mass-print', '/fr/apps/mass-print'],
-    ['/apps/resource-guard', '/fr/apps/resource-guard'],
-    ['/apps/quickpad', '/fr/apps/quickpad'],
-  ]) {
-    await page.goto(`${english}?source=switch`);
-    const frenchLink = page.getByRole('link', { name: 'Français' });
-    await expect(frenchLink).toHaveAttribute('href', `${french}?source=switch`);
-    await frenchLink.click();
-    await expect(page).toHaveURL(new RegExp(`${french.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\?source=switch$`));
-    await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
-    await expect(page.getByRole('link', { name: 'English' })).toHaveAttribute('href', `${english}?source=switch`);
-  }
+test('the selected language persists on a new visit to the root', async ({ page }) => {
+  await page.goto('/apps/quickpad');
+  await page.getByRole('banner').getByRole('link', { name: 'FR · Français' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/fr\/$/);
+  await page.getByRole('banner').getByRole('link', { name: 'EN · English' }).click();
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test('product content and assistive labels are translated', async ({ page }) => {
-  await page.goto('/apps/iridescence-pdf-reader');
-  await expect(page.getByText('A native PDF reader for macOS, designed for fast, fluid, distraction-free reading.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#contenu');
-  await expect(page.getByRole('img', { name: /main window with a workspace/ })).toBeVisible();
-
-  await page.goto('/fr/apps/iridescence-pdf-reader');
-  await expect(page.getByText('Un lecteur PDF natif pour macOS, conçu pour une lecture rapide, fluide et sans distraction.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Aller au contenu' })).toHaveAttribute('href', '#contenu');
-  await expect(page.getByRole('img', { name: /Fenêtre principale/ })).toBeVisible();
-});
-
-test('both language trees remain complete without JavaScript', async ({ browser }) => {
+test('content and language navigation work without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
-  const page = await context.newPage();
-  for (const path of [
-    '/', '/about', '/apps', '/apps/iridescence-installer', '/apps/iridescence-pdf-reader', '/apps/mass-print', '/apps/resource-guard', '/apps/quickpad',
-    '/fr/', '/fr/a-propos', '/fr/apps', '/fr/apps/iridescence-installer', '/fr/apps/iridescence-pdf-reader', '/fr/apps/mass-print', '/fr/apps/resource-guard', '/fr/apps/quickpad',
-  ]) {
-    const response = await page.goto(path);
-    expect(response?.status(), path).toBe(200);
-    await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.getByRole('link', { name: path.startsWith('/fr') ? 'English' : 'Français' })).toBeVisible();
+  try {
+    const page = await context.newPage();
+    for (const [english, french, englishTitle, frenchTitle] of pairs) {
+      for (const [path, title, other] of [[english, englishTitle, 'FR · Français'], [french, frenchTitle, 'EN · English']]) {
+        await page.goto(path);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+        await expect(page.getByRole('banner').getByRole('link', { name: other })).toBeVisible();
+      }
+    }
+  } finally {
+    await context.close();
   }
-  await context.close();
 });

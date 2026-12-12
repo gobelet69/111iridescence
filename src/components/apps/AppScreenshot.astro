@@ -8,23 +8,31 @@ interface Props {
   class?: string;
 }
 
-const {
-  screenshot,
-  eager = false,
-  framed = true,
-  class: className,
-} = Astro.props;
+const { screenshot, eager = false, framed = true, class: className } = Astro.props;
 ---
 
-<figure class:list={['app-shot', framed && 'app-window', className]}>
-  <img
-    src={screenshot.src}
-    alt={screenshot.alt}
-    width={screenshot.width}
-    height={screenshot.height}
-    loading={eager ? 'eager' : 'lazy'}
-    fetchpriority={eager ? 'high' : 'auto'}
-    decoding="async"
-  />
-  {screenshot.caption && <figcaption>{screenshot.caption}</figcaption>}
+<figure class:list={['app-shot', className]}>
+  <div class:list={[framed && 'media-frame']}>
+    <picture>
+      {screenshot.dark && (
+        <source
+          data-dark-screenshot
+          media="(prefers-color-scheme: dark)"
+          srcset={screenshot.dark.src}
+          width={screenshot.dark.width}
+          height={screenshot.dark.height}
+        />
+      )}
+      <img
+        src={screenshot.src}
+        alt={screenshot.alt}
+        width={screenshot.width}
+        height={screenshot.height}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : 'auto'}
+        decoding="async"
+      />
+    </picture>
+  </div>
+  {screenshot.caption && <figcaption class="meta mt-gutter-sm">{screenshot.caption}</figcaption>}
 </figure>

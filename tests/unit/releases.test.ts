@@ -4,8 +4,8 @@ import { normalizeRelease, unavailableRelease } from '../../src/lib/releases';
 
 const baseRelease = {
   tag_name: 'v0.1.3',
-  name: 'Mass Print v0.1.3',
-  html_url: 'https://github.com/gobelet69/Mass-Print/releases/tag/v0.1.3',
+  name: 'QuickPad v0.1.3',
+  html_url: 'https://github.com/gobelet69/quickpad/releases/tag/v0.1.3',
   published_at: '2026-10-24T12:56:16Z',
   body: 'Universal macOS build.',
   draft: false,
@@ -22,12 +22,12 @@ const asset = (name: string, url = `https://github.com/download/${encodeURICompo
 });
 
 describe('release normalization', () => {
-  it('selects the published universal DMG for Mass Print', () => {
-    const result = normalizeRelease(getApp('mass-print'), {
+  it('selects the published universal DMG for QuickPad', () => {
+    const result = normalizeRelease(getApp('quickpad'), {
       ...baseRelease,
       assets: [
-        asset('Mass.Print_universal.app.tar.gz'),
-        asset('Mass.Print_0.1.3_universal.dmg', 'https://github.com/download/Mass.Print_0.1.3_universal.dmg'),
+        asset('QuickPad_universal.app.tar.gz'),
+        asset('QuickPad_0.1.3_universal.dmg', 'https://github.com/download/QuickPad_0.1.3_universal.dmg'),
       ],
     });
 
@@ -37,18 +37,18 @@ describe('release normalization', () => {
       format: 'DMG universel',
       architecture: 'Apple Silicon et Intel',
       compatibility: 'macOS 13 ou version ultérieure',
-      downloadUrl: 'https://github.com/download/Mass.Print_0.1.3_universal.dmg',
+      downloadUrl: 'https://github.com/download/QuickPad_0.1.3_universal.dmg',
       releaseUrl: baseRelease.html_url,
       publishedAt: baseRelease.published_at,
       notes: 'Universal macOS build.',
     });
   });
 
-  it('does not mistake an app archive for the Mass Print installer', () => {
-    expect(normalizeRelease(getApp('mass-print'), {
+  it('does not mistake an app archive for the QuickPad disk image', () => {
+    expect(normalizeRelease(getApp('quickpad'), {
       ...baseRelease,
-      assets: [asset('Mass.Print_universal.app.tar.gz')],
-    })).toEqual(unavailableRelease(getApp('mass-print')));
+      assets: [asset('QuickPad_universal.app.tar.gz')],
+    })).toEqual(unavailableRelease(getApp('quickpad')));
   });
 
   it('prefers a PDF Reader DMG over its documented macOS ZIP fallback', () => {
@@ -107,20 +107,20 @@ describe('release normalization', () => {
   });
 
   it.each([
-    ['draft', { ...baseRelease, draft: true, assets: [asset('Mass.Print_0.1.3_universal.dmg')] }],
-    ['prerelease', { ...baseRelease, prerelease: true, assets: [asset('Mass.Print_0.1.3_universal.dmg')] }],
-    ['wrong architecture', { ...baseRelease, assets: [asset('Mass.Print_0.1.3_arm64.dmg')] }],
+    ['draft', { ...baseRelease, draft: true, assets: [asset('QuickPad_0.1.3_universal.dmg')] }],
+    ['prerelease', { ...baseRelease, prerelease: true, assets: [asset('QuickPad_0.1.3_universal.dmg')] }],
+    ['wrong architecture', { ...baseRelease, assets: [asset('Release_0.1.3_arm64.dmg')] }],
     ['missing assets', { ...baseRelease, assets: [] }],
     ['malformed payload', { message: 'rate limited' }],
   ])('returns unavailable for %s', (_label, payload) => {
-    expect(normalizeRelease(getApp('mass-print'), payload)).toEqual(unavailableRelease(getApp('mass-print')));
+    expect(normalizeRelease(getApp('quickpad'), payload)).toEqual(unavailableRelease(getApp('quickpad')));
   });
 
   it('bounds release notes without breaking the normalized payload', () => {
-    const result = normalizeRelease(getApp('mass-print'), {
+    const result = normalizeRelease(getApp('quickpad'), {
       ...baseRelease,
       body: `Launch notes\n\n${'a'.repeat(900)}`,
-      assets: [asset('Mass.Print_0.1.3_universal.dmg')],
+      assets: [asset('QuickPad_0.1.3_universal.dmg')],
     });
 
     expect(result.available).toBe(true);

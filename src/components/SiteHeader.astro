@@ -1,93 +1,48 @@
 ---
 import { getRoute, type Locale, ui } from '../i18n';
-import BrandMark from './BrandMark.astro';
 
 interface Props { locale: Locale; currentPath: string; alternatePath: string }
 const { locale, currentPath, alternatePath } = Astro.props;
 const copy = ui(locale);
-const nav = [
-  { href: getRoute(locale, 'apps'), label: copy.nav.apps, active: /^(?:\/fr)?\/apps(?:\/|$)/.test(currentPath) },
-  { href: getRoute(locale, 'about'), label: copy.nav.about, active: currentPath.replace(/\/$/, '') === getRoute(locale, 'about') },
-];
+const appsPath = getRoute(locale, 'apps');
+const aboutPath = getRoute(locale, 'about');
+const path = currentPath.replace(/\/$/, '') || '/';
 ---
 
-<header class="site-header">
-  <div class="container header-inner">
-    <BrandMark href={getRoute(locale, 'home')} />
-    <nav class="type-navigation" aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'}>
-      <ul>
-        {nav.map((item) => (
-          <li><a href={item.href} aria-current={item.active ? (currentPath.replace(/\/$/, '') === item.href ? 'page' : 'location') : undefined}>{item.label}</a></li>
-        ))}
-        <li class="language-switch" aria-label={copy.language.label}>
-          <a data-language-link href={locale === 'en' ? currentPath + Astro.url.search : alternatePath} lang="en" hreflang="en" aria-current={locale === 'en' ? 'page' : undefined} aria-label={copy.language.en}>EN</a>
-          <span aria-hidden="true">/</span>
-          <a data-language-link href={locale === 'fr' ? currentPath + Astro.url.search : alternatePath} lang="fr" hreflang="fr" aria-current={locale === 'fr' ? 'page' : undefined} aria-label={copy.language.fr}>FR</a>
-        </li>
-      </ul>
-    </nav>
+<header class="border-b rule">
+  <div class="editorial flex flex-wrap items-center justify-between gap-x-gutter-lg py-gutter-xs sm:min-h-16">
+    <a class="flex min-h-11 items-center gap-gutter-sm rounded" href={getRoute(locale, 'home')} aria-label="111iridescence">
+      <span class="rounded-sm border border-current px-1.5 py-0.5 font-mono text-label-sm text-[var(--primary)]" aria-hidden="true">111</span>
+      <span class="font-headline text-headline-md" aria-hidden="true">iridescence</span>
+    </a>
+    <div class="flex max-w-full flex-wrap items-center gap-x-gutter-md">
+      <nav class="flex items-center gap-gutter-md" aria-label={locale === 'fr' ? 'Navigation principale' : 'Main navigation'}>
+        <a class="text-link" href={appsPath} aria-current={path === appsPath ? 'page' : path.startsWith(appsPath + '/') ? 'location' : undefined}>{copy.nav.apps}</a>
+        <a class="text-link" href={aboutPath} aria-current={path === aboutPath ? 'page' : undefined}>{copy.nav.about}</a>
+        <a class="text-link hidden sm:inline-flex" href="https://github.com/gobelet69">GitHub</a>
+      </nav>
+      <div class="flex items-center gap-gutter-xs sm:border-s sm:ps-gutter-sm rule">
+        <nav class="flex" aria-label={copy.language.label}>
+          {(['en', 'fr'] as const).map((lang) => (
+            <a class="control font-mono text-mono-sm" data-language-link href={lang === locale ? currentPath : alternatePath}
+              lang={lang} hreflang={lang} aria-label={`${lang.toUpperCase()} · ${copy.language[lang]}`} aria-current={lang === locale ? 'page' : undefined}>{lang.toUpperCase()}</a>
+          ))}
+        </nav>
+        <button type="button" class="control" data-theme-toggle aria-label={locale === 'fr' ? 'Mode sombre' : 'Dark mode'} aria-pressed="false" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="dark:hidden" aria-hidden="true">
+            <path d="M20.9 13.3A9 9 0 0 1 10.7 3.1a9 9 0 1 0 10.2 10.2Z" />
+          </svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" class="hidden dark:block" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+          </svg>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
-<script is:inline>
-  for (const link of document.querySelectorAll('[data-language-link]')) {
-    const target = new URL(link.href);
-    target.search = window.location.search;
-    target.hash = window.location.hash;
-    link.href = `${target.pathname}${target.search}${target.hash}`;
-  }
-</script>
-
 <style>
-  .site-header { border-block-end: 1px solid var(--line); background: var(--paper-strong); }
-
-  .header-inner {
-    display: flex;
-    min-height: 4.5rem;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2) var(--space-5);
-  }
-
-  ul {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.25rem, 2vw, 1rem);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  a {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    padding-inline: var(--space-2);
-    color: var(--muted);
-    font-size: var(--step--1);
-    font-weight: 650;
-    text-decoration: none;
-  }
-
-  a:hover { color: var(--blue-text); text-decoration: underline; text-underline-offset: 0.25em; }
-  a[aria-current] { color: var(--blue-text); }
-  li > a[aria-current] { box-shadow: inset 0 -2px var(--blue-text); }
-
-  .language-switch {
-    display: inline-flex;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--paper);
-  }
-
-  .language-switch span { display: none; }
-  .language-switch a { width: 2.75rem; justify-content: center; }
-  .language-switch a[aria-current] { background: var(--field-blue); border-radius: calc(var(--radius-sm) - 1px); }
-
-  @media (max-width: 34rem) {
-    .header-inner { flex-wrap: wrap; padding-block: var(--space-2); }
-    .header-inner > :global(.brand-mark) { min-height: 2.75rem; }
-    nav { width: 100%; }
-    .language-switch { margin-inline-start: auto; }
+  @media (max-width: 39.99rem) {
+    header > div > div { width: 100%; justify-content: space-between; }
   }
 </style>

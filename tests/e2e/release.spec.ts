@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 const publicRoutes = [
-  '/', '/apps', '/apps/iridescence-installer', '/apps/iridescence-pdf-reader', '/apps/mass-print', '/apps/resource-guard', '/apps/quickpad', '/about',
-  '/fr/', '/fr/apps', '/fr/apps/iridescence-installer', '/fr/apps/iridescence-pdf-reader', '/fr/apps/mass-print', '/fr/apps/resource-guard', '/fr/apps/quickpad', '/fr/a-propos',
+  '/', '/apps', '/apps/iridescence-pdf-reader', '/apps/quickpad', '/about',
+  '/fr/', '/fr/apps', '/fr/apps/iridescence-pdf-reader', '/fr/apps/quickpad', '/fr/a-propos',
 ];
 
 test('public release surfaces stay coherent, canonical, and anonymous', async ({ page, request }) => {
@@ -25,12 +25,9 @@ test('homepage keeps its app content and navigation without JavaScript', async (
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: '111iridescence.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Apps', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Iridescence Installer' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Small tools. Native to your Mac.' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Apps', exact: true }).first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Iridescence PDF Reader' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Mass Print' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Resource Guard' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'QuickPad' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Portal' })).toBeVisible();
   await context.close();
@@ -60,14 +57,14 @@ test('reviewed release pages match responsive screenshots', async ({ page }, tes
   test.skip(process.platform !== 'darwin', 'The reviewed screenshot baseline is generated on macOS.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('**/api/releases/**', (route) => {
-    const massPrint = route.request().url().endsWith('/mass-print');
+    const quickPad = route.request().url().endsWith('/quickpad');
     return route.fulfill({
       contentType: 'application/json',
-      body: JSON.stringify(massPrint ? {
+      body: JSON.stringify(quickPad ? {
         available: true,
         version: '0.1.3',
         format: 'DMG universel',
-        downloadUrl: 'https://github.com/gobelet69/Mass-Print/releases/download/v0.1.3/Mass.Print_0.1.3_universal.dmg',
+        downloadUrl: 'https://github.com/gobelet69/quickpad/releases/download/v0.1.3/QuickPad_0.1.3_universal.dmg',
         notes: 'Universal macOS build.',
       } : { available: false, compatibility: 'macOS 14 ou version ultérieure', architecture: 'Apple Silicon' }),
     });
@@ -77,22 +74,22 @@ test('reviewed release pages match responsive screenshots', async ({ page }, tes
     { name: 'homepage-mobile.png', path: '/', width: 390, height: 844 },
     { name: 'apps-catalog.png', path: '/apps', width: 1440, height: 900 },
     { name: 'pdf-reader-product.png', path: '/apps/iridescence-pdf-reader', width: 1440, height: 900 },
-    { name: 'mass-print-product-mobile.png', path: '/apps/mass-print', width: 390, height: 844 },
+    { name: 'quickpad-product-mobile.png', path: '/apps/quickpad', width: 390, height: 844 },
   ]) {
     await page.setViewportSize({ width: shot.width, height: shot.height });
     await page.goto(shot.path);
-    if (shot.path === '/') {
-      await expect(page.locator('[data-pixel-canvas]')).toHaveAttribute('data-render-state', 'ready');
-      await page.waitForTimeout(200);
+    await page.evaluate(() => document.fonts.ready);
+    if (!shot.path.endsWith('iridescence-pdf-reader')) {
+      await expect(page.locator('[data-release-role="link"][data-release-slug="quickpad"]').first()).toHaveAttribute('data-release-state', 'available');
     }
     const lazyImages = page.locator('main img[loading="lazy"]');
     for (let index = 0; index < await lazyImages.count(); index += 1) await lazyImages.nth(index).scrollIntoViewIfNeeded();
     await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('main img')].every((image) => image.complete && image.naturalWidth > 0));
-    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.evaluate(async () => {
+      await Promise.all([...document.querySelectorAll<HTMLImageElement>('main .app-shot img')].map((image) => image.decode()));
+      window.scrollTo(0, 0);
+    });
     await expect(page).toHaveScreenshot(shot.name, {
-      // Full-page capture temporarily resizes the viewport and legitimately
-      // rebuilds the responsive pixel canvas. Hero snapshots stay viewport-sized;
-      // dedicated catalog/product snapshots cover the remaining long pages.
       fullPage: shot.path !== '/',
       animations: 'disabled',
       // Font/image antialiasing can vary by a few hundred pixels when the full

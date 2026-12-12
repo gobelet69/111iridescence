@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --surface: theme(colors.light-surface);
+    --surface-low: theme(colors.light-surface-container-low);
+    --surface-active: theme(colors.light-surface-container);
+    --ink: theme(colors.light-on-surface);
+    --muted: theme(colors.light-on-surface-variant);
+    --primary: theme(colors.light-primary);
+    --on-primary: theme(colors.light-on-primary);
+    --outline: theme(colors.light-outline);
+    --rule: theme(colors.light-outline-variant);
+  }
+
+  :root.dark {
+    color-scheme: dark;
+    --surface: theme(colors.dark-surface);
+    --surface-low: theme(colors.dark-surface-container-low);
+    --surface-active: theme(colors.dark-surface-container);
+    --ink: theme(colors.dark-on-surface);
+    --muted: theme(colors.dark-on-surface-variant);
+    --primary: theme(colors.dark-primary);
+    --on-primary: theme(colors.dark-on-primary);
+    --outline: theme(colors.dark-outline);
+    --rule: theme(colors.dark-outline-variant);
+  }
+
+  html { background: var(--surface); }
+
+  body {
+    @apply font-body text-body-md;
+    color: var(--ink);
+  }
+
+  h1 { @apply text-balance font-display text-display-lg-mobile md:text-display-lg; }
+  h2 { @apply text-balance font-headline text-headline-lg-mobile md:text-headline-lg; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+  [id] { scroll-margin-block-start: theme(spacing.gutter-md); }
+  [hidden] { display: none !important; }
+}
+
+@layer components {
+  .site-frame { @apply flex min-h-[100dvh] flex-col; }
+  .site-frame > main { flex: 1; }
+  .editorial { @apply mx-auto w-full max-w-editorial px-page-margin; }
+  .section { @apply py-section; }
+  .rule { border-color: var(--rule); }
+  .meta { @apply font-mono text-label-sm; color: var(--muted); }
+  .eyebrow { @apply meta uppercase; color: var(--primary); }
+  .lead { @apply max-w-prose text-body-lg; color: var(--muted); }
+  .actions { @apply flex flex-wrap items-center gap-gutter-md; }
+
+  .button, .text-link, .control {
+    @apply inline-flex min-h-11 items-center gap-gutter-sm rounded text-label-lg transition-[color,background-color,border-color,opacity] duration-state-change ease-state-change;
+    color: var(--primary);
+  }
+  .button, .control { @apply justify-center; }
+  .button { @apply border px-gutter-md py-gutter-sm; border-color: var(--outline); }
+  .button--primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .button--primary:hover { opacity: .88; }
+  .button:not(.button--primary):hover, .control:hover { background: var(--surface-active); }
+  .text-link:hover, .text-link[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
+  .text-link--inline { text-decoration: underline; text-underline-offset: 4px; }
+  .control { @apply min-w-11; }
+  .control[aria-current] { background: var(--surface-low); text-decoration: underline; text-underline-offset: 4px; }
+
+  .skip-link {
+    @apply fixed start-page-margin top-gutter-sm z-10 rounded p-gutter-sm text-label-lg;
+    transform: translateY(-160%);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .skip-link:focus { transform: none; }
+
+  .editorial-grid {
+    @apply grid grid-cols-1 items-start gap-gutter-lg lg:grid-cols-12;
+  }
+  .editorial-grid > * { min-width: 0; }
+  .editorial-row + .editorial-row {
+    @apply mt-gutter-xl border-t pt-gutter-xl;
+    border-color: var(--rule);
+  }
+  .media-frame {
+    @apply overflow-hidden rounded-md border;
+    border-color: var(--rule);
+    background: var(--surface-low);
+  }
+  .media-frame img { @apply h-auto w-full; }
+
+  .release-download { @apply flex flex-col items-start gap-gutter-sm; }
+  .release-download__details, .release-download [data-release-role="status"] { @apply meta; }
+  .release-download [data-release-role="status"]:empty { display: none; }
+  .release-notes summary { cursor: pointer; color: var(--primary); }
+  .release-notes p { @apply mt-gutter-sm whitespace-pre-wrap break-words; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}

@@ -164,33 +164,33 @@ describe('public asset delegation', () => {
 });
 
 describe('public GitHub release endpoint', () => {
-  const massPrintRelease = {
+  const quickPadRelease = {
     tag_name: 'v0.1.3',
-    name: 'Mass Print v0.1.3',
-    html_url: 'https://github.com/gobelet69/Mass-Print/releases/tag/v0.1.3',
+    name: 'QuickPad v0.1.3',
+    html_url: 'https://github.com/gobelet69/quickpad/releases/tag/v0.1.3',
     published_at: '2026-10-24T12:56:16Z',
     body: 'Universal macOS build.',
     draft: false,
     prerelease: false,
     assets: [{
-      name: 'Mass.Print_0.1.3_universal.dmg',
-      browser_download_url: 'https://github.com/gobelet69/Mass-Print/releases/download/v0.1.3/Mass.Print_0.1.3_universal.dmg',
+      name: 'QuickPad_0.1.3_universal.dmg',
+      browser_download_url: 'https://github.com/gobelet69/quickpad/releases/download/v0.1.3/QuickPad_0.1.3_universal.dmg',
       state: 'uploaded',
       size: 7_633_472,
       content_type: 'application/octet-stream',
     }],
   };
 
-  it('fetches only the allow-listed Mass Print repository and returns normalized JSON', async () => {
-    const githubFetch = vi.fn(async () => Response.json(massPrintRelease));
+  it('fetches only the allow-listed QuickPad repository and returns normalized JSON', async () => {
+    const githubFetch = vi.fn(async () => Response.json(quickPadRelease));
 
     const response = await handleReleaseRequest(
-      new Request(`${origin}/api/releases/mass-print`),
+      new Request(`${origin}/api/releases/quickpad`),
       githubFetch,
     );
 
     expect(githubFetch).toHaveBeenCalledWith(
-      'https://api.github.com/repos/gobelet69/Mass-Print/releases/latest',
+      'https://api.github.com/repos/gobelet69/quickpad/releases/latest',
       expect.objectContaining({ headers: expect.any(Headers) }),
     );
     expect(response.status).toBe(200);
@@ -220,8 +220,8 @@ describe('public GitHub release endpoint', () => {
 
   it('uses the same headers for HEAD without sending a body', async () => {
     const response = await handleReleaseRequest(
-      new Request(`${origin}/api/releases/mass-print`, { method: 'HEAD' }),
-      async () => Response.json(massPrintRelease),
+      new Request(`${origin}/api/releases/quickpad`, { method: 'HEAD' }),
+      async () => Response.json(quickPadRelease),
     );
 
     expect(response.status).toBe(200);
@@ -246,14 +246,14 @@ describe('public GitHub release endpoint', () => {
       match: vi.fn(async (request: Request) => stored.get(request.url)?.clone()),
       put: vi.fn(async (request: Request, response: Response) => { stored.set(request.url, response.clone()); }),
     };
-    const githubFetch = vi.fn(async () => Response.json(massPrintRelease));
+    const githubFetch = vi.fn(async () => Response.json(quickPadRelease));
 
     const first = await handleCachedReleaseRequest(
-      new Request(`${origin}/api/releases/mass-print?source=home`),
+      new Request(`${origin}/api/releases/quickpad?source=home`),
       { githubFetch, cache },
     );
     const second = await handleCachedReleaseRequest(
-      new Request(`${origin}/api/releases/mass-print?source=product`, { method: 'HEAD' }),
+      new Request(`${origin}/api/releases/quickpad?source=product`, { method: 'HEAD' }),
       { githubFetch, cache },
     );
 
@@ -262,7 +262,7 @@ describe('public GitHub release endpoint', () => {
     expect(await second.text()).toBe('');
     expect(githubFetch).toHaveBeenCalledTimes(1);
     expect(cache.put).toHaveBeenCalledTimes(1);
-    expect(cache.match.mock.calls[0][0].url).toBe(`${origin}/api/releases/mass-print`);
-    expect(cache.match.mock.calls[1][0].url).toBe(`${origin}/api/releases/mass-print`);
+    expect(cache.match.mock.calls[0][0].url).toBe(`${origin}/api/releases/quickpad`);
+    expect(cache.match.mock.calls[1][0].url).toBe(`${origin}/api/releases/quickpad`);
   });
 });

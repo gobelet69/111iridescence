@@ -6,6 +6,7 @@ type TestElement = {
   textContent: string;
   attributes: Map<string, string>;
   hidden: boolean;
+  querySelector(selector: string): null;
   closest(selector: string): { hidden: boolean } | null;
   setAttribute(name: string, value: string): void;
 };
@@ -16,6 +17,7 @@ function element(slug: string, role: string, text = '', disclosure?: { hidden: b
     textContent: text,
     attributes: new Map(),
     hidden: role === 'notes',
+    querySelector: () => null,
     closest: (selector) => selector === 'details' ? disclosure ?? null : null,
     setAttribute(name, value) {
       this.attributes.set(name, value);
@@ -42,8 +44,8 @@ const availableRelease = {
   format: 'DMG universel',
   architecture: 'Apple Silicon et Intel',
   compatibility: 'macOS 13 ou version ultérieure',
-  downloadUrl: 'https://github.com/gobelet69/Mass-Print/releases/download/v0.1.3/Mass.Print_0.1.3_universal.dmg',
-  releaseUrl: 'https://github.com/gobelet69/Mass-Print/releases/tag/v0.1.3',
+  downloadUrl: 'https://github.com/gobelet69/quickpad/releases/download/v0.1.3/QuickPad_0.1.3_universal.dmg',
+  releaseUrl: 'https://github.com/gobelet69/quickpad/releases/tag/v0.1.3',
   publishedAt: '2026-10-24T12:56:16Z',
   notes: 'Universal macOS build.',
 };
@@ -63,12 +65,12 @@ describe('release download enhancement', () => {
   });
 
   it('activates every matching control from one network request', async () => {
-    const heroLink = element('mass-print', 'link', 'Bientôt disponible');
-    const footerLink = element('mass-print', 'link', 'Bientôt disponible');
-    const version = element('mass-print', 'version');
-    const format = element('mass-print', 'format');
+    const heroLink = element('quickpad', 'link', 'Bientôt disponible');
+    const footerLink = element('quickpad', 'link', 'Bientôt disponible');
+    const version = element('quickpad', 'version');
+    const format = element('quickpad', 'format');
     const disclosure = { hidden: true };
-    const notes = element('mass-print', 'notes', '', disclosure);
+    const notes = element('quickpad', 'notes', '', disclosure);
     const fetchRelease = vi.fn(async () => Response.json(availableRelease));
 
     await mountReleaseDownloads(
@@ -78,7 +80,7 @@ describe('release download enhancement', () => {
     );
 
     expect(fetchRelease).toHaveBeenCalledTimes(1);
-    expect(fetchRelease).toHaveBeenCalledWith('/api/releases/mass-print', expect.any(Object));
+    expect(fetchRelease).toHaveBeenCalledWith('/api/releases/quickpad', expect.any(Object));
     expect(heroLink.attributes.get('href')).toBe(availableRelease.downloadUrl);
     expect(footerLink.attributes.get('href')).toBe(availableRelease.downloadUrl);
     expect(heroLink.attributes.get('aria-disabled')).toBe('false');
@@ -92,9 +94,9 @@ describe('release download enhancement', () => {
   });
 
   it('localizes an available release for English pages', async () => {
-    const link = element('mass-print', 'link', 'Coming soon');
-    const version = element('mass-print', 'version');
-    const format = element('mass-print', 'format');
+    const link = element('quickpad', 'link', 'Coming soon');
+    const version = element('quickpad', 'version');
+    const format = element('quickpad', 'format');
 
     await mountReleaseDownloads(
       fixture([link, version, format]) as unknown as ParentNode,
@@ -128,8 +130,8 @@ describe('release download enhancement', () => {
   });
 
   it('leaves content intact when release discovery fails', async () => {
-    const link = element('mass-print', 'link', 'Bientôt disponible');
-    const version = element('mass-print', 'version', 'Version détectée automatiquement');
+    const link = element('quickpad', 'link', 'Bientôt disponible');
+    const version = element('quickpad', 'version', 'Version détectée automatiquement');
 
     await mountReleaseDownloads(
       fixture([link, version]) as unknown as ParentNode,
@@ -145,7 +147,7 @@ describe('release download enhancement', () => {
 
 describe('release discovery feedback', () => {
   it('shows pending feedback until the request settles', async () => {
-    const status = element('mass-print', 'status');
+    const status = element('quickpad', 'status');
     let settle!: (response: Response) => void;
     const request = mountReleaseDownloads(fixture([status]) as unknown as ParentNode,
       () => new Promise<Response>((resolve) => { settle = resolve; }), 'en');
@@ -155,7 +157,7 @@ describe('release discovery feedback', () => {
     expect(status.textContent).toBe('No compatible download is available.');
   });
   it.each(['network', 'http', 'invalid'] as const)('distinguishes %s errors from an unavailable release', async (failure) => {
-    const status = element('mass-print', 'status');
+    const status = element('quickpad', 'status');
     const fetchRelease = async () => {
       if (failure === 'network') throw new Error('offline');
       return failure === 'http' ? new Response('', { status: 503 }) : Response.json({});
@@ -170,10 +172,10 @@ describe('release request deadline', () => {
   it.each(['headers', 'body'] as const)('offers recovery when %s never settles', async (phase) => {
     vi.useFakeTimers();
     try {
-      const status = element('mass-print', 'status');
-      const link = element('mass-print', 'link', 'View releases on GitHub');
-      link.setAttribute('href', 'https://github.com/gobelet69/Mass-Print/releases');
-      const retry = element('mass-print', 'retry');
+      const status = element('quickpad', 'status');
+      const link = element('quickpad', 'link', 'View releases on GitHub');
+      link.setAttribute('href', 'https://github.com/gobelet69/quickpad/releases');
+      const retry = element('quickpad', 'retry');
       // This fixture has no real DOM event dispatch; timeout visibility is the contract under test.
       Object.assign(retry, { addEventListener: () => {} });
       let requestSignal: AbortSignal | null | undefined;
@@ -189,7 +191,7 @@ describe('release request deadline', () => {
       expect(status.attributes.get('data-release-state')).toBe('error');
       expect(retry.hidden).toBe(false);
       expect(requestSignal?.aborted).toBe(true);
-      expect(link.attributes.get('href')).toBe('https://github.com/gobelet69/Mass-Print/releases');
+      expect(link.attributes.get('href')).toBe('https://github.com/gobelet69/quickpad/releases');
       await pending;
       expect(vi.getTimerCount()).toBe(0);
     } finally {

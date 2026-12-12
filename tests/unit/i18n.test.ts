@@ -10,13 +10,13 @@ describe('internationalization contract', () => {
     expect(getRoute('fr', 'apps')).toBe('/fr/apps');
     expect(getRoute('en', 'about')).toBe('/about');
     expect(getRoute('fr', 'about')).toBe('/fr/a-propos');
-    expect(getRoute('en', 'product', 'mass-print')).toBe('/apps/mass-print');
-    expect(getRoute('fr', 'product', 'mass-print')).toBe('/fr/apps/mass-print');
+    expect(getRoute('en', 'product', 'quickpad')).toBe('/apps/quickpad');
+    expect(getRoute('fr', 'product', 'quickpad')).toBe('/fr/apps/quickpad');
   });
 
   it('switches language without losing the current page or query', () => {
     expect(getAlternatePath('/about?from=nav')).toBe('/fr/a-propos?from=nav');
-    expect(getAlternatePath('/fr/apps/mass-print?download=1')).toBe('/apps/mass-print?download=1');
+    expect(getAlternatePath('/fr/apps/quickpad?download=1')).toBe('/apps/quickpad?download=1');
     expect(getAlternatePath('/')).toBe('/fr/');
   });
 

@@ -1,4 +1,4 @@
-export type AppSlug = 'iridescence-installer' | 'iridescence-pdf-reader' | 'mass-print' | 'resource-guard' | 'quickpad';
+export type AppSlug = 'iridescence-pdf-reader' | 'quickpad';
 import type { Locale } from '../i18n';
 import { englishAppContent } from './app-locales';
 export type PublicationStatus = 'available' | 'coming-soon';
@@ -10,6 +10,7 @@ export interface AppScreenshot {
   width: number;
   height: number;
   caption?: string;
+  dark?: { src: string; width: number; height: number };
 }
 
 export interface AppFeature {
@@ -56,76 +57,6 @@ export interface AppDefinition {
 
 const frenchApps: AppDefinition[] = [
   {
-    slug: 'iridescence-installer',
-    name: 'Iridescence Installer',
-    shortName: 'Installer',
-    tagline: 'Tout l’écosystème 111iridescence. En un clic.',
-    description: 'Gestionnaire d’applications natif pour macOS : découvrez, installez et mettez à jour tous les logiciels de l’atelier sans friction Gatekeeper.',
-    longDescription: 'Fini les montages manuels de DMG et les blocages de sécurité à répétition. Iridescence Installer automatise les releases GitHub, gère la quarantaine de manière ciblée et maintient vos apps à jour en toute transparence.',
-    icon: '/apps/iridescence-installer/icon.png',
-    accent: 'cyan',
-    platform: 'macOS',
-    compatibility: 'macOS 13 ou version ultérieure',
-    architecture: 'Apple Silicon et Intel',
-    publicationStatus: 'available',
-    repository: 'gobelet69/iridescence-installer',
-    releasePolicy: { acceptedAssets: ['universal-dmg', 'dmg'] },
-    primaryScreenshot: {
-      src: '/apps/iridescence-installer/installer-main.png',
-      alt: 'Fenêtre principale d’Iridescence Installer avec la liste des applications de l’écosystème, leur version et leur statut.',
-      width: 920,
-      height: 608,
-    },
-    screenshots: [
-      {
-        src: '/apps/iridescence-installer/installer-main.png',
-        alt: 'Fenêtre principale d’Iridescence Installer avec les applications installées.',
-        width: 920,
-        height: 608,
-        caption: 'Détection exclusive et gestion unifiée des outils 111iridescence.',
-      },
-      {
-        src: '/apps/iridescence-installer/installer-discover.png',
-        alt: 'Catalogue Découvrir parcourant les applications disponibles de l’écosystème.',
-        width: 920,
-        height: 608,
-        caption: 'Exploration dynamique des nouveaux outils de l’atelier sans recompiler l’application.',
-      },
-      {
-        src: '/apps/iridescence-installer/installer-updates.png',
-        alt: 'Gestionnaire de mises à jour avec détection de nouvelles versions et notes de release.',
-        width: 920,
-        height: 608,
-        caption: 'Mises à jour atomiques et vérification d’intégrité SHA-256 en un clic.',
-      },
-      {
-        src: '/apps/iridescence-installer/installer-installed.png',
-        alt: 'Gestion fine des applications installées, architectures et état de quarantaine.',
-        width: 920,
-        height: 608,
-        caption: 'Levée ciblée de la quarantaine Gatekeeper pour les apps de confiance.',
-      },
-    ],
-    features: [
-      { title: 'Installation en 1 clic', description: 'Téléchargement, extraction DMG/Zip, vérification SHA-256 et installation atomique dans /Applications sans manipulation manuelle.' },
-      { title: 'Gestion ciblée de Gatekeeper', description: 'Levée automatique de l’attribut de quarantaine scoped com.apple.quarantine sur les apps vérifiées sans affaiblir la sécurité globale.' },
-      { title: 'Mises à jour automatiques', description: 'Détection des nouvelles versions GitHub avec ETag conditionnel, téléchargement différentiel et bouton Mettre à jour tout.' },
-      { title: 'Catalogue Découvrir', description: 'Exploration dynamique des nouveaux outils de l’atelier via les dépôts GitHub officiels sans recompiler l’installateur.' },
-      { title: 'Sauvegarde & Restauration', description: 'Archivage automatique de la version précédente avant mise à jour pour un retour en arrière immédiat en cas de besoin.' },
-      { title: 'Auto-mise à jour intégrée', description: 'Iridescence Installer met à jour son propre bundle de manière autonome avec vérification d’intégrité.' },
-    ],
-    sections: [
-      { id: 'discover', title: 'Tout l’atelier à portée de main', description: 'Parcourez le catalogue officiel, installez n’importe quelle application en un clic et suivez les nouvelles sorties en temps réel.', screenshot: '/apps/iridescence-installer/installer-discover.png' },
-      { id: 'updates', title: 'Mises à jour atomiques et transparentes', description: 'Vérification automatique des releases GitHub, affichage des notes de version et remplacement atomique sans interruption de flux.', screenshot: '/apps/iridescence-installer/installer-updates.png' },
-      { id: 'quarantine', title: 'La simplicité sans compromettre votre Mac', description: 'Une gestion ciblée de l’attribut com.apple.quarantine réservée aux applications 111iridescence, sans jamais désactiver Gatekeeper sur votre système.', screenshot: '/apps/iridescence-installer/installer-installed.png' },
-    ],
-    seo: {
-      title: 'Iridescence Installer pour macOS',
-      description: 'Gestionnaire d’applications officiel pour macOS : installez, découvrez et mettez à jour tous les logiciels de l’atelier 111iridescence sans friction.',
-      image: '/apps/iridescence-installer/og.png',
-    },
-  },
-  {
     slug: 'iridescence-pdf-reader',
     name: 'Iridescence PDF Reader',
     shortName: 'PDF Reader',
@@ -143,29 +74,33 @@ const frenchApps: AppDefinition[] = [
     primaryScreenshot: {
       src: '/apps/iridescence-pdf-reader/reader-workspace-light.png',
       alt: 'Fenêtre principale d’Iridescence PDF Reader avec l’espace de travail, le document et l’inspecteur.',
-      width: 2200,
-      height: 1400,
+      width: 2360,
+      height: 1488,
+      dark: { src: '/apps/iridescence-pdf-reader/reader-workspace-dark.png', width: 2360, height: 1488 },
     },
     screenshots: [
       {
         src: '/apps/iridescence-pdf-reader/reader-workspace-light.png',
-        alt: 'Espace de travail d’Iridescence PDF Reader en mode clair.',
-        width: 2200,
-        height: 1400,
+        alt: 'Espace de travail d’Iridescence PDF Reader avec la liste des documents et le panneau de recherche.',
+        width: 2360,
+        height: 1488,
+        dark: { src: '/apps/iridescence-pdf-reader/reader-workspace-dark.png', width: 2360, height: 1488 },
         caption: 'Un document, son dossier et ses repères dans une même fenêtre.',
       },
       {
         src: '/apps/iridescence-pdf-reader/tabs.png',
         alt: 'Plusieurs documents PDF ouverts dans des onglets natifs.',
-        width: 2200,
-        height: 1400,
+        width: 2360,
+        height: 1488,
+        dark: { src: '/apps/iridescence-pdf-reader/tabs-dark.png', width: 2360, height: 1488 },
         caption: 'Chaque onglet conserve sa position, son zoom et ses annotations.',
       },
       {
         src: '/apps/iridescence-pdf-reader/annotations.png',
         alt: 'Une annotation et la liste des commentaires dans l’inspecteur.',
-        width: 2200,
-        height: 1400,
+        width: 2360,
+        height: 1488,
+        dark: { src: '/apps/iridescence-pdf-reader/annotations-dark.png', width: 1700, height: 1488 },
         caption: 'Surlignages, soulignements, barrés et commentaires PDFKit.',
       },
       {
@@ -211,112 +146,6 @@ const frenchApps: AppDefinition[] = [
     },
   },
   {
-    slug: 'mass-print',
-    name: 'Mass Print',
-    shortName: 'Mass Print',
-    tagline: 'Tous vos documents. Le bon ordre. Une seule impression.',
-    description: 'Préparez plusieurs documents dans l’ordre exact, puis lancez une impression séquentielle depuis une seule fenêtre.',
-    longDescription: 'Déposez des fichiers depuis Finder, réorganisez-les à la main ou avec un tri précis, choisissez votre imprimante et gardez le contrôle jusqu’au dernier document.',
-    icon: '/apps/mass-print/icon.png',
-    accent: 'blue',
-    platform: 'macOS',
-    compatibility: 'macOS 13 ou version ultérieure',
-    architecture: 'Apple Silicon et Intel',
-    publicationStatus: 'available',
-    repository: 'gobelet69/Mass-Print',
-    releasePolicy: { acceptedAssets: ['universal-dmg'] },
-    primaryScreenshot: {
-      src: '/apps/mass-print/mass-print-main.png',
-      alt: 'Aperçu de développement de Mass Print natif avec quatre documents de démonstration, boutons de réorganisation et options d’impression.',
-      caption: 'Aperçu de développement natif. Le téléchargement dépend de la dernière release publique.',
-      width: 2080,
-      height: 1440,
-    },
-    screenshots: [
-      {
-        src: '/apps/mass-print/mass-print-main.png',
-        alt: 'File de documents de Mass Print avec ordre, états et options d’impression.',
-        width: 2080,
-        height: 1440,
-        caption: 'Aperçu de développement natif avec documents et imprimante de démonstration.',
-      },
-    ],
-    features: [
-      { title: 'Ordre maîtrisé', description: 'Glissez les lignes, utilisez les boutons accessibles ou inversez un tri prédéfini.' },
-      { title: 'Tris utiles', description: 'Nom naturel, date, taille, type, nombre de pages ou ordre d’ajout.' },
-      { title: 'Action rapide Finder', description: 'Envoyez une sélection vers la file depuis Actions rapides ou Services, sans imprimer automatiquement.' },
-      { title: 'Réglages essentiels', description: 'Imprimante, copies, niveaux de gris, recto verso et adaptation à la page.' },
-      { title: 'Impression séquentielle', description: 'Les travaux sont préparés puis soumis à CUPS un à un dans l’ordre visible.' },
-      { title: 'Traitement local', description: 'Pas de compte, d’analytics ou d’envoi : vos originaux ne quittent pas le Mac et ne sont jamais modifiés.' },
-    ],
-    sections: [
-      { id: 'ordering', title: 'L’ordre visible est l’ordre imprimé', description: 'Construisez une file personnalisée ou appliquez un tri stable. Les nouveaux documents respectent le mode actif.' },
-      { id: 'finder', title: 'Depuis Finder, sans détour', description: 'L’action rapide ouvre ou réveille Mass Print avec les fichiers sélectionnés. Elle ne déclenche jamais l’impression seule.' },
-      { id: 'privacy', title: 'Vos documents restent sur votre Mac', description: 'Préparation, conversion et soumission passent par les outils locaux de macOS. Les fichiers sources restent intacts.' },
-    ],
-    seo: {
-      title: 'Mass Print pour macOS',
-      description: 'Organisez et imprimez plusieurs documents dans un ordre précis avec glisser-déposer Finder, tris et impression séquentielle locale.',
-      image: '/apps/mass-print/og.png',
-    },
-  },
-  {
-    slug: 'resource-guard',
-    name: 'Resource Guard',
-    shortName: 'Resource Guard',
-    tagline: 'Surveillez votre Mac. Sans consommer votre Mac.',
-    description: 'Un utilitaire de barre des menus ultra-léger pour Apple Silicon, alertant sans faire de faux positifs.',
-    longDescription: 'Gardez un œil sur l’occupation CPU, la pression mémoire réelle et le swap avec des métriques Mach/Darwin pures, sans Electron ni surcharge en arrière-plan.',
-    icon: '/apps/resource-guard/icon.png',
-    accent: 'blue',
-    platform: 'macOS',
-    compatibility: 'macOS 13 ou version ultérieure',
-    architecture: 'Apple Silicon',
-    publicationStatus: 'available',
-    repository: 'gobelet69/mac-resource-guard',
-    releasePolicy: { acceptedAssets: ['dmg'] },
-    primaryScreenshot: {
-      src: '/apps/resource-guard/resource-guard-main.png',
-      alt: 'Menu déroulant de Resource Guard affichant l’utilisation CPU, la pression mémoire et les applications actives.',
-      width: 848,
-      height: 952,
-    },
-    screenshots: [
-      {
-        src: '/apps/resource-guard/resource-guard-main.png',
-        alt: 'Menu déroulant de Resource Guard avec métriques et processus.',
-        width: 848,
-        height: 952,
-        caption: 'Surveillance granulaire sans aucun polling lourd en arrière-plan.',
-      },
-      {
-        src: '/apps/resource-guard/resource-guard-background.png',
-        alt: 'Resource Guard en mode arrière-plan discret.',
-        width: 848,
-        height: 952,
-        caption: 'Intervalles adaptatifs : seulement deux Mach traps toutes les 10 secondes.',
-      },
-    ],
-    features: [
-      { title: 'AppKit 100% natif', description: 'Écrit en Swift avec les API noyau Mach/Darwin. Zéro Electron, zéro web view, zéro surcharge.' },
-      { title: 'Surveillance adaptative', description: 'Vérification légère toutes les 10 secondes en veille, analyse fine uniquement en cas de charge soutenue.' },
-      { title: 'Pression mémoire intelligente', description: 'Distingue le cache fichier légitime de la vraie saturation mémoire pour éviter les fausses alertes.' },
-      { title: 'Regroupement multi-processus', description: 'Agrège les processus de Chrome, Safari ou VS Code sans jamais compter deux fois leur mémoire.' },
-      { title: 'Arrêt sécurisé d’applications', description: 'Privilégie la fermeture standard avec confirmation d’enregistrement et bloque l’arrêt des composants système essentiels.' },
-      { title: 'Respect total de la vie privée', description: 'Aucune donnée collectée, aucun appel réseau, fonctionnement 100% local sur votre machine.' },
-    ],
-    sections: [
-      { id: 'adaptive', title: 'Une surveillance qui ne fatigue pas votre processeur', description: 'Deux appels noyau légers toutes les dix secondes suffisent pour veiller sur le système sans perturber vos tâches.', screenshot: '/apps/resource-guard/resource-guard-background.png' },
-      { id: 'memory', title: 'Comprendre la vraie pression mémoire', description: 'macOS utilise souvent toute la mémoire disponible pour le cache. Resource Guard analyse les signaux du kernel pour n’alerter qu’en cas de réel besoin.', screenshot: '/apps/resource-guard/resource-guard-main.png' },
-      { id: 'safety', title: 'Fermer une application en toute confiance', description: 'Les processus enfants sont regroupés automatiquement. Vous quittez l’application proprement sans risque d’interrompre un service critique de macOS.', screenshot: '/apps/resource-guard/resource-guard-main.png' },
-    ],
-    seo: {
-      title: 'Resource Guard pour macOS',
-      description: 'Utilitaire de barre des menus léger pour macOS Apple Silicon : surveillance CPU, pression mémoire et arrêt sécurisé.',
-      image: '/apps/resource-guard/og.png',
-    },
-  },
-  {
     slug: 'quickpad',
     name: 'QuickPad',
     shortName: 'QuickPad',
@@ -333,23 +162,26 @@ const frenchApps: AppDefinition[] = [
     releasePolicy: { acceptedAssets: ['universal-dmg', 'dmg'] },
     primaryScreenshot: {
       src: '/apps/quickpad/quickpad-main.png',
-      alt: 'Fenêtre principale de QuickPad en vue scindée avec éditeur Markdown et aperçu GitHub Flavored Markdown en direct.',
-      width: 1180,
-      height: 760,
+      alt: 'Fenêtre principale de QuickPad avec un document texte et la barre latérale des documents ouverts.',
+      width: 2480,
+      height: 1300,
+      dark: { src: '/apps/quickpad/quickpad-main-dark.png', width: 2480, height: 1300 },
     },
     screenshots: [
       {
         src: '/apps/quickpad/quickpad-main.png',
-        alt: 'QuickPad en vue scindée avec coloration syntaxique et aperçu Markdown en direct.',
-        width: 1180,
-        height: 760,
-        caption: 'Édition native et aperçu Markdown temps réel côte à côte.',
+        alt: 'Éditeur de texte QuickPad avec la barre latérale ouverte.',
+        width: 2480,
+        height: 1300,
+        dark: { src: '/apps/quickpad/quickpad-main-dark.png', width: 2480, height: 1300 },
+        caption: 'Un document Markdown ouvert et la liste des fichiers ouverts.',
       },
       {
         src: '/apps/quickpad/quickpad-json.png',
         alt: 'Inspecteur d’arborescence JSON de QuickPad avec filtrage et extraction de chemin JSON.',
-        width: 1180,
-        height: 760,
+        width: 2480,
+        height: 1300,
+        dark: { src: '/apps/quickpad/quickpad-json-dark.png', width: 2480, height: 1300 },
         caption: 'Arborescence JSON interactive avec filtrage instantané et copie de chemin.',
       },
     ],
