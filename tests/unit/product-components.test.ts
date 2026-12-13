@@ -16,7 +16,7 @@ describe('product presentation primitives', () => {
 
     expect(html).toContain('src="/apps/quickpad/quickpad-main.png"');
     expect(html).toContain('width="2480"');
-    expect(html).toContain('height="1300"');
+    expect(html).toContain('height="1220"');
     const png = await readFile(new URL('../../public/apps/quickpad/quickpad-main.png', import.meta.url));
     expect(png.readUInt32BE(16)).toBe(app.primaryScreenshot.width);
     expect(png.readUInt32BE(20)).toBe(app.primaryScreenshot.height);

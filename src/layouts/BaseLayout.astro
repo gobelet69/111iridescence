@@ -48,7 +48,7 @@ const shell = ui(locale);
   <head>
     <meta charset="UTF-8" />
     <link id="site-icon" rel="icon" type="image/png" sizes="48x48" href="/favicon-111.png?v=2" />
-    <meta name="theme-color" content="#FAF9F9" />
+    <meta name="theme-color" content="#f9f9f9" />
     <script is:inline>
       (() => {
         const root = document.documentElement;
@@ -67,7 +67,7 @@ const shell = ui(locale);
           for (const screenshot of document.querySelectorAll('[data-dark-screenshot]')) {
             screenshot.media = dark ? 'all' : 'not all';
           }
-          themeColor.content = dark ? '#121414' : '#FAF9F9';
+          themeColor.content = dark ? '#141414' : '#f9f9f9';
           document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(dark));
         }
 

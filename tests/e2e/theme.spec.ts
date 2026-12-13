@@ -50,7 +50,7 @@ test('native app screenshots follow the theme on the home, catalog and product p
     }
   }
 
-  for (const [path, count] of [['/fr/', 2], ['/fr/apps', 2], ['/fr/apps/iridescence-pdf-reader', 3], ['/fr/apps/quickpad', 2]] as const) {
+  for (const [path, count] of [['/fr/', 2], ['/fr/apps', 2], ['/fr/apps/iridescence-pdf-reader', 5], ['/fr/apps/quickpad', 4]] as const) {
     await page.goto(path);
     await expectScreenshots(false, count);
     await page.getByRole('button', { name: 'Mode sombre' }).click();

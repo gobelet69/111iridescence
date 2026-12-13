@@ -1,12 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-function relativeLuminance(color: string) {
-  const channels = color.match(/[\d.]+/g)?.slice(0, 3).map(Number);
-
-  if (!channels || channels.length !== 3) {
-    throw new Error(`Unsupported rendered color: ${color}`);
-  }
-
+function relativeLuminance(channels: readonly number[]) {
   const [red, green, blue] = channels.map((channel) => {
     const normalized = channel / 255;
     return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
@@ -15,7 +9,7 @@ function relativeLuminance(color: string) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-function contrastRatio(foreground: string, background: string) {
+function contrastRatio(foreground: readonly number[], background: readonly number[]) {
   const foregroundLuminance = relativeLuminance(foreground);
   const backgroundLuminance = relativeLuminance(background);
   const lighter = Math.max(foregroundLuminance, backgroundLuminance);
@@ -61,11 +55,24 @@ test('shows a focus indicator with at least 3:1 contrast', async ({ page }) => {
   await brandLink.focus();
   await expect(brandLink).toBeFocused();
 
-  const colors = await brandLink.evaluate((element) => ({
-    outline: getComputedStyle(element).outlineColor,
-    background: getComputedStyle(document.documentElement).backgroundColor,
-    focusVisible: element.matches(':focus-visible'),
-  }));
+  const colors = await brandLink.evaluate((element) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Canvas color conversion is unavailable.');
+    const toSRGB = (color: string) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    };
+
+    return {
+      outline: toSRGB(getComputedStyle(element).outlineColor),
+      background: toSRGB(getComputedStyle(document.documentElement).backgroundColor),
+      focusVisible: element.matches(':focus-visible'),
+    };
+  });
 
   expect(colors.focusVisible).toBe(true);
   expect(contrastRatio(colors.outline, colors.background)).toBeGreaterThanOrEqual(3);
