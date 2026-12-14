@@ -12,7 +12,9 @@ interface Props { app: AppDefinition; locale: Locale }
 const { app, locale } = Astro.props;
 const copy = editorialCopy(locale);
 const content = copy.apps[app.slug];
-const releases = `https://github.com/${app.repository}/releases`;
+const heroScreenshot = app.slug === 'quickpad'
+  ? app.screenshots.find(({ src }) => src.endsWith('/quickpad-json.png')) ?? app.primaryScreenshot
+  : app.primaryScreenshot;
 const specs = 'specTitle' in content ? [app.compatibility, app.architecture, content.fileHandling, content.operation] : [];
 ---
 
@@ -27,45 +29,48 @@ const specs = 'specTitle' in content ? [app.compatibility, app.architecture, con
 >
   <ProductJsonLd app={app} locale={locale} description={content.intro} />
 
-  <section id="overview" class="editorial section border-b rule">
-    <div class="editorial-grid">
+  <section id="overview" class="editorial section product-hero">
+    <div class="editorial-grid items-center">
       <div class="flex flex-col items-start gap-gutter-md lg:col-span-5">
-        <div class="flex items-center gap-gutter-md">
-          <AppIcon app={app} />
-          <p class="eyebrow">{content.heading}</p>
+        <div class="flex items-center gap-gutter-sm">
+          <AppIcon app={app} size="small" />
+          <h1 id={app.slug === 'quickpad' ? 'speed' : undefined} class="product-name">{app.name}</h1>
         </div>
-        <h1 id={app.slug === "quickpad" ? "speed" : undefined}>{app.name}</h1>
+        <p class="product-promise">{content.promise}</p>
         <p class="lead">{content.intro}</p>
-        <div id="download" class="w-full border-y rule py-gutter-md">
-          <p class="meta flex flex-wrap justify-between gap-gutter-xs">
-            <span>{app.architecture}</span><span>{app.compatibility}</span>
+        <div id="download" class="product-download">
+          <ReleaseDownload app={app} locale={locale}>
+            <a class="text-link text-link--inline" href="#gallery">{content.action}<span aria-hidden="true">↓</span></a>
+          </ReleaseDownload>
+          <p class="meta flex flex-wrap gap-x-gutter-sm">
+            <span>{app.compatibility}</span><span aria-hidden="true">·</span><span>{app.architecture}</span>
           </p>
-          <div class="mt-gutter-md">
-            <ReleaseDownload app={app} locale={locale}>
-              <a class="button" href={releases}>{copy.releaseNotes}<span aria-hidden="true">↗</span></a>
-            </ReleaseDownload>
-          </div>
         </div>
       </div>
       <div class="lg:col-span-7">
-        <AppScreenshot screenshot={app.primaryScreenshot} eager />
+        <AppScreenshot screenshot={heroScreenshot} eager />
       </div>
     </div>
+    <a class="product-proof text-link" href="#performance">
+      {content.proof}<span aria-hidden="true">↓</span>
+    </a>
   </section>
 
   <div class="editorial section" id="gallery">
-    {content.sections.map((section) => {
+    {content.sections.map((section, index) => {
       const screenshot = app.screenshots.find(({ src }) => src.endsWith('/' + section.image));
       return (
-        <section id={section.id} class="editorial-grid editorial-row">
-          <div class="lg:col-span-4">
+        <section id={section.id} class:list={['editorial-grid editorial-row product-story', index % 2 === 1 && 'product-story--mirrored']}>
+          <div class="product-story__copy">
             <p class="eyebrow mb-gutter-xs">{section.label}</p>
             <h2 class="font-headline text-headline-md">{section.title}</h2>
+            <p id={section.id === 'analysis' ? 'reading' : section.id === 'workspaces' ? 'command-palette' : undefined} class="lead mt-gutter-sm">{section.body}</p>
           </div>
-          <div class="lg:col-span-8">
-            <p id={section.id === "analysis" ? "reading" : section.id === "workspaces" ? "command-palette" : undefined} class="lead mb-gutter-md">{section.body}</p>
-            {screenshot && <div id={section.id === "analysis" ? "ocr" : undefined}><AppScreenshot screenshot={screenshot} /></div>}
-          </div>
+          {screenshot && (
+            <div class="product-story__media" id={section.id === 'analysis' ? 'ocr' : undefined}>
+              <AppScreenshot screenshot={screenshot} />
+            </div>
+          )}
         </section>
       );
     })}
@@ -101,5 +106,53 @@ const specs = 'specTitle' in content ? [app.compatibility, app.architecture, con
         </dl>
       </section>
     )}
+    <div class="editorial-row border-t rule">
+      <a class="button button--primary" href="#download">
+        {copy.getForMac}<span class="sr-only"> {app.name}</span><span aria-hidden="true">↑</span>
+      </a>
+    </div>
   </div>
 </BaseLayout>
+
+
+<style>
+  .product-name {
+    @apply font-body;
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  .product-promise {
+    @apply font-display text-balance;
+    font-size: clamp(2.75rem, 5vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .product-download {
+    @apply flex flex-col gap-gutter-sm;
+  }
+
+  .product-proof {
+    @apply mt-gutter-lg w-full border-y py-gutter-xs;
+    border-color: var(--rule);
+  }
+
+  @screen lg {
+    .product-story__copy {
+      grid-column: 1 / span 4;
+      grid-row: 1;
+    }
+    .product-story__media {
+      grid-column: 5 / -1;
+      grid-row: 1;
+    }
+    .product-story--mirrored .product-story__copy {
+      grid-column: 9 / -1;
+    }
+    .product-story--mirrored .product-story__media {
+      grid-column: 1 / span 8;
+    }
+  }
+</style>

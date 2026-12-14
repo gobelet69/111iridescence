@@ -10,9 +10,9 @@ test('catalog lists only the two published apps and links to their technical pag
 
 for (const app of [
   { slug: 'iridescence-pdf-reader', name: 'Iridescence PDF Reader', repo: 'iridecence-pdf-reader', minimum: 14, chapters: ['workspaces', 'analysis'], screenshot: 'reader-workspace-light.png' },
-  { slug: 'quickpad', name: 'QuickPad', repo: 'quickpad', minimum: 13, chapters: ['inspectors', 'specifications'], screenshot: 'quickpad-main.png' },
+  { slug: 'quickpad', name: 'QuickPad', repo: 'quickpad', minimum: 13, chapters: ['inspectors', 'specifications'], screenshot: 'quickpad-json.png' },
 ]) {
-  test(`${app.name} exposes a technical page and a real release fallback`, async ({ page }) => {
+  test(`${app.name} shows its workflows and a real release fallback`, async ({ page }) => {
     await page.route('**/api/releases/**', (route) => route.fulfill({ json: { available: false } }));
     await page.goto(`/apps/${app.slug}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(app.name);

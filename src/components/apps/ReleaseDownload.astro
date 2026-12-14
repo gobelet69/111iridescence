@@ -58,6 +58,13 @@ const copy = releaseCopy(locale);
 </script>
 
 <style>
+  .release-download__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.6em;
+  }
+
+  [data-release-role="status"][data-release-state="available"],
   .release-download__status--visually-hidden {
     position: absolute;
     width: 1px;

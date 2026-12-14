@@ -27,10 +27,10 @@ const content = copy.apps[app.slug];
           <h2 class="font-headline text-headline-md">{app.name}</h2>
           <p class="meta">{app.architecture} · {app.compatibility}</p>
         </div>
-      ) : <p class="eyebrow">{String(index + 1).padStart(2, '0')} / {content.category}</p>}
+      ) : <p class="eyebrow">{content.category}</p>}
     </div>
     {!catalog && <h2>{app.name}</h2>}
-    <p class="lead">{content.intro}</p>
+    <p class="lead">{content.summary}</p>
     <div class="actions pt-gutter-xs">
       <a class="text-link text-link--inline" href={getRoute(locale, 'product', app.slug)}>{catalog ? copy.productPage : copy.discover}<span class="sr-only"> {app.name}</span></a>
       <ReleaseDownload app={app} locale={locale} variant="button" />
