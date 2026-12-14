@@ -16,8 +16,8 @@ describe('macOS app catalog', () => {
 
     expect(english.repository).toBe(french.repository);
     expect(english.icon).toBe(french.icon);
-    expect(english.tagline).toBe('Open instantly. Edit without friction.');
-    expect(french.tagline).toBe('Ouvrez instantanément. Éditez sans friction.');
+    expect(english.tagline).toBe('Edit text. Inspect structured files.');
+    expect(french.tagline).toBe('Éditez du texte. Inspectez vos fichiers.');
     expect(getApps('en')).toHaveLength(getApps('fr').length);
     expect(getApps('en').every((app) => app.description && app.features.every((feature) => feature.description))).toBe(true);
   });
@@ -63,7 +63,7 @@ describe('macOS app catalog', () => {
       },
     });
     expect(app.features.map((feature) => feature.title)).toEqual(expect.arrayContaining([
-      'Démarrage sous 100 ms',
+      'Éditeur natif',
       'Aperçus structurés',
       'Écriture atomique',
     ]));

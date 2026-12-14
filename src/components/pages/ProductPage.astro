@@ -69,6 +69,22 @@ const specs = 'specTitle' in content ? [app.compatibility, app.architecture, con
         </section>
       );
     })}
+    <section id="performance" class="editorial-grid editorial-row">
+      <div class="lg:col-span-4">
+        <h2 class="font-headline text-headline-md">{content.performance.title}</h2>
+      </div>
+      <div class="lg:col-span-8">
+        <dl class="border-y rule">
+          {content.performance.metrics.map(({ label, result }) => (
+            <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm py-gutter-md [&+div]:border-t rule">
+              <dt class="text-label-lg">{label}</dt>
+              <dd class="meta">{result}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="meta mt-gutter-md">{content.performance.note}</p>
+      </div>
+    </section>
     {'specTitle' in content && (
       <section id="specifications" class="editorial-grid editorial-row">
         <div class="lg:col-span-4">
