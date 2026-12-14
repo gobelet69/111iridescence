@@ -1,22 +1,22 @@
 # 111iridescence
 
-Source du site public [111iridescence.org](https://111iridescence.org) : accueil Astro, blog technique, projets et interface d'administration autonome sur `/admin`.
+Source for [111iridescence.org](https://111iridescence.org), the bilingual site for Iridescence PDF Reader and QuickPad. Astro builds the pages and a Cloudflare Worker serves them, looks up the latest downloads on GitHub and handles `/admin`.
 
-Le portail d'outils est déployé séparément depuis [`gobelet69/portail`](https://github.com/gobelet69/portail) sur [portail.111iridescence.org](https://portail.111iridescence.org/). Les anciennes URLs `/portail/*` redirigent définitivement vers ce sous-domaine.
+## Run locally
 
-## Développement
+Use Node.js 22.23.4 or newer.
 
-```bash
+```sh
 npm ci
-npm run dev
+SKIP_GITHUB_SYNC=1 npm run dev
 ```
 
-## Validation
+Open [localhost:4321](http://localhost:4321). Product copy is in `src/i18n/products.ts`, and screenshots are in `public/apps`.
 
-```bash
+## Checks
+
+```sh
 SKIP_GITHUB_SYNC=1 npm test
-npm audit --audit-level=high
-SKIP_GITHUB_SYNC=1 npx wrangler deploy --dry-run
 ```
 
-Le contenu public est versionné dans `src/data`. L'interface `/admin` modifie uniquement ces fichiers via l'API GitHub et nécessite une session administrateur fournie par l'authentification du portail.
+Pushes to `main` run the checks and publish to Cloudflare through the [Publish workflow](.github/workflows/publish.yml).
