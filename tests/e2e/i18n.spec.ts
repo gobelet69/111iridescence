@@ -4,8 +4,8 @@ const pairs = [
   ['/', '/fr/', 'Small tools. Native to your Mac.', 'Des outils simples, natifs sur Mac.'],
   ['/apps', '/fr/apps', 'Applications', 'Applications'],
   ['/about', '/fr/a-propos', 'About 111iridescence', 'À propos de 111iridescence'],
-  ['/apps/iridescence-pdf-reader', '/fr/apps/iridescence-pdf-reader', 'Iridescence PDF Reader', 'Iridescence PDF Reader'],
-  ['/apps/quickpad', '/fr/apps/quickpad', 'QuickPad', 'QuickPad'],
+  ['/apps/iridescence-pdf-reader', '/fr/apps/iridescence-pdf-reader', 'A workspace for everything you read.', 'Un espace pour tout ce que vous lisez.'],
+  ['/apps/quickpad', '/fr/apps/quickpad', 'Plain text. More possibilities.', 'Le texte brut, sous tous ses angles.'],
   ['/404', '/fr/404', 'Page not found', 'Page introuvable'],
 ] as const;
 

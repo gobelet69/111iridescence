@@ -1,0 +1,7 @@
+survey:
+  name: Coastal transect
+  stations:
+    - code: north-jetty
+      depth_m: 2
+    - code: outer-bank
+      depth_m: 12

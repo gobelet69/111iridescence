@@ -5,8 +5,8 @@ import { getApp } from '../../src/data/apps';
 
 describe('product page compositions', () => {
   it.each([
-    ['iridescence-pdf-reader', 'Come back to the same set of PDFs', 'Keep your notes next to the page', 'annotations.png'],
-    ['quickpad', 'Start with the text, preview as you go', 'Large files and encoding safety', 'quickpad-json.png'],
+    ['iridescence-pdf-reader', 'Your whole project, in one window.', 'Keep your notes next to the page', 'annotations-light.webp'],
+    ['quickpad', 'One editor. A view for each file.', 'Keep the file the way you found it.', 'json-light.webp'],
   ])('renders guided features, a real screenshot and a release link for %s', async (slug, first, second, screenshot) => {
     const app = getApp(slug, 'en');
     const container = await AstroContainer.create();

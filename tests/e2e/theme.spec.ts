@@ -38,19 +38,21 @@ test('native app screenshots follow the theme on the home, catalog and product p
   await page.route('**/api/releases/**', (route) => route.fulfill({ json: { available: false } }));
 
   async function expectScreenshots(dark: boolean, count: number) {
-    const images = page.locator('.app-shot img');
+    const images = page.locator('.app-shot img:visible');
     await expect(images).toHaveCount(count);
     for (const image of await images.all()) {
       await image.scrollIntoViewIfNeeded();
       await expect.poll(() => image.evaluate((img: HTMLImageElement, dark) => {
         const selected = img.closest('picture')?.querySelector('source')?.getAttribute('srcset');
         const expected = dark ? selected : img.getAttribute('src');
-        return Boolean(expected && img.currentSrc.endsWith(expected) && img.complete && img.naturalWidth);
+        const candidates = expected?.split(',').map((entry) => entry.trim().split(' ')[0]) ?? [];
+        if (!dark && img.srcset) candidates.push(...img.srcset.split(',').map((entry) => entry.trim().split(' ')[0]));
+        return Boolean(candidates.some((src) => img.currentSrc.endsWith(src)) && img.complete && img.naturalWidth);
       }, dark)).toBe(true);
     }
   }
 
-  for (const [path, count] of [['/fr/', 2], ['/fr/apps', 2], ['/fr/apps/iridescence-pdf-reader', 5], ['/fr/apps/quickpad', 4]] as const) {
+  for (const [path, count] of [['/fr/', 2], ['/fr/apps', 2], ['/fr/apps/iridescence-pdf-reader', 5], ['/fr/apps/quickpad', 3]] as const) {
     await page.goto(path);
     await expectScreenshots(false, count);
     await page.getByRole('button', { name: 'Mode sombre' }).click();

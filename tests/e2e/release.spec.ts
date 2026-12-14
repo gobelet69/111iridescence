@@ -82,11 +82,11 @@ test('reviewed release pages match responsive screenshots', async ({ page }, tes
     if (!shot.path.endsWith('iridescence-pdf-reader')) {
       await expect(page.locator('[data-release-role="link"][data-release-slug="quickpad"]').first()).toHaveAttribute('data-release-state', 'available');
     }
-    const lazyImages = page.locator('main img[loading="lazy"]');
+    const lazyImages = page.locator('main img[loading="lazy"]:visible');
     for (let index = 0; index < await lazyImages.count(); index += 1) await lazyImages.nth(index).scrollIntoViewIfNeeded();
-    await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('main img')].every((image) => image.complete && image.naturalWidth > 0));
+    await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('main img')].filter((image) => image.getClientRects().length).every((image) => image.complete && image.naturalWidth > 0));
     await page.evaluate(async () => {
-      await Promise.all([...document.querySelectorAll<HTMLImageElement>('main .app-shot img')].map((image) => image.decode()));
+      await Promise.all([...document.querySelectorAll<HTMLImageElement>('main .app-shot img')].filter((image) => image.getClientRects().length).map((image) => image.decode()));
       window.scrollTo(0, 0);
     });
     await expect(page).toHaveScreenshot(shot.name, {

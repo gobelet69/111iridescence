@@ -7,6 +7,10 @@ import '@fontsource/crimson-pro/latin-500.css';
 import '@fontsource/pt-sans/latin-400.css';
 import '@fontsource/pt-sans/latin-700.css';
 import '@fontsource/pt-mono/latin-400.css';
+import crimsonFont from '@fontsource/crimson-pro/files/crimson-pro-latin-500-normal.woff2?url';
+import sansFont from '@fontsource/pt-sans/files/pt-sans-latin-400-normal.woff2?url';
+import sansBoldFont from '@fontsource/pt-sans/files/pt-sans-latin-700-normal.woff2?url';
+import monoFont from '@fontsource/pt-mono/files/pt-mono-latin-400-normal.woff2?url';
 import '../styles/editorial.css';
 import type { AppSlug } from '../data/apps';
 
@@ -47,6 +51,9 @@ const shell = ui(locale);
 <html lang={locale}>
   <head>
     <meta charset="UTF-8" />
+    {appSlug && [sansFont, sansBoldFont, monoFont, ...(appSlug === 'iridescence-pdf-reader' ? [crimsonFont] : [])].map((font) => (
+      <link rel="preload" href={font} as="font" type="font/woff2" crossorigin="anonymous" />
+    ))}
     <link id="site-icon" rel="icon" type="image/png" sizes="48x48" href="/favicon-111.png?v=2" />
     <meta name="theme-color" content="#f9f9f9" />
     <script is:inline>
@@ -66,6 +73,9 @@ const shell = ui(locale);
           root.classList.toggle('dark', dark);
           for (const screenshot of document.querySelectorAll('[data-dark-screenshot]')) {
             screenshot.media = dark ? 'all' : 'not all';
+          }
+          for (const link of document.querySelectorAll('[data-shot-dark]')) {
+            link.href = dark ? link.dataset.shotDark : link.dataset.shotLight;
           }
           themeColor.content = dark ? '#141414' : '#f9f9f9';
           document.querySelector('[data-theme-toggle]')?.setAttribute('aria-pressed', String(dark));

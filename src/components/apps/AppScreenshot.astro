@@ -9,6 +9,8 @@ interface Props {
 }
 
 const { screenshot, eager = false, framed = true, class: className } = Astro.props;
+const sources = (image: { src: string; width: number; small?: string }) =>
+  image.small && image.width > 760 ? `${image.small} 760w, ${image.src} ${image.width}w` : undefined;
 ---
 
 <figure class:list={['app-shot', className]}>
@@ -18,13 +20,16 @@ const { screenshot, eager = false, framed = true, class: className } = Astro.pro
         <source
           data-dark-screenshot
           media="(prefers-color-scheme: dark)"
-          srcset={screenshot.dark.src}
+          srcset={sources(screenshot.dark) ?? screenshot.dark.src}
+          sizes={screenshot.sizes}
           width={screenshot.dark.width}
           height={screenshot.dark.height}
         />
       )}
       <img
         src={screenshot.src}
+        srcset={sources(screenshot)}
+        sizes={screenshot.sizes}
         alt={screenshot.alt}
         width={screenshot.width}
         height={screenshot.height}
@@ -34,5 +39,17 @@ const { screenshot, eager = false, framed = true, class: className } = Astro.pro
       />
     </picture>
   </div>
-  {screenshot.caption && <figcaption class="meta mt-gutter-sm">{screenshot.caption}</figcaption>}
+  {(screenshot.caption || screenshot.detailLinkLabel) && (
+    <figcaption class="meta mt-gutter-sm">
+      {screenshot.caption}
+      {screenshot.detailLinkLabel && (
+        <a class="app-shot__detail" href={screenshot.src} data-shot-light={screenshot.src} data-shot-dark={screenshot.dark?.src}>{screenshot.detailLinkLabel}</a>
+      )}
+    </figcaption>
+  )}
 </figure>
+
+<style>
+  .app-shot__detail { text-decoration: underline; text-underline-offset: 0.2em; }
+  @media (min-width: 62rem) { .app-shot__detail { display: none; } }
+</style>

@@ -7,9 +7,10 @@ interface Props {
   app: AppDefinition;
   locale: Locale;
   description?: string;
+  image?: string;
 }
 
-const { app, locale, description = app.seo.description } = Astro.props;
+const { app, locale, description = app.seo.description, image = app.seo.image } = Astro.props;
 const data = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
@@ -18,7 +19,9 @@ const data = {
   applicationCategory: app.slug === 'quickpad' ? 'DeveloperApplication' : 'BusinessApplication',
   operatingSystem: app.compatibility,
   url: new URL(getRoute(locale, 'product', app.slug), SITE.origin).href,
-  image: new URL(app.seo.image, SITE.origin).href,
+  image: new URL(image, SITE.origin).href,
+  isAccessibleForFree: true,
+  license: `https://github.com/${app.repository}/blob/main/LICENSE`,
   author: {
     '@type': 'Organization',
     name: SITE.title,
@@ -26,6 +29,9 @@ const data = {
   },
   offers: {
     '@type': 'Offer',
+    price: 0,
+    priceCurrency: 'USD',
+    url: `https://github.com/${app.repository}/releases/latest`,
     availability: app.publicationStatus === 'available'
       ? 'https://schema.org/InStock'
       : 'https://schema.org/PreOrder',

@@ -10,7 +10,10 @@ export interface AppScreenshot {
   width: number;
   height: number;
   caption?: string;
-  dark?: { src: string; width: number; height: number };
+  small?: string;
+  sizes?: string;
+  detailLinkLabel?: string;
+  dark?: { src: string; width: number; height: number; small?: string };
 }
 
 export interface AppFeature {

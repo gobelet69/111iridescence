@@ -1,0 +1,17 @@
+FIELD NOTES
+Surface survey / batch 07
+
+01  Preparation
+    Clean each sample with a dry brush.
+    Note any scratches before the first measurement.
+    Use the same lighting and angle throughout the survey.
+
+02  Observations
+    A-01    Matte finish, no visible marks
+    A-02    Fine scratches near the edge
+    A-03    Slight variation across the central surface
+
+03  Next steps
+    Repeat the reading at the marked coordinates.
+    Compare the results with the reference sample.
+    Archive the measurements alongside this note.

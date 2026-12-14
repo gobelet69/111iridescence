@@ -1,0 +1,144 @@
+---
+import type { AppScreenshot as Screenshot } from '../../data/apps';
+import AppScreenshot from './AppScreenshot.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  initial?: string;
+  items: {
+    id: string;
+    tab?: string;
+    title: string;
+    body: string;
+    image?: Screenshot;
+    keys?: [string, string][];
+  }[];
+}
+const { id, label, items, initial = items[0]?.id } = Astro.props;
+---
+
+<div class="product-demo" data-product-demo>
+  <div class="product-demo__tabs" role="tablist" aria-label={label} hidden>
+    {items.map((item) => (
+      <button type="button" role="tab" id={`${id}-tab-${item.id}`} aria-controls={item.id} aria-selected={item.id === initial} tabindex={item.id === initial ? 0 : -1}>
+        {item.tab}
+      </button>
+    ))}
+  </div>
+  {items.map((item) => (
+    <section id={item.id} class="product-demo__panel" data-product-panel aria-labelledby={`${id}-title-${item.id}`}>
+      <div class="product-demo__copy">
+        <h3 id={`${id}-title-${item.id}`}>{item.title}</h3>
+        <p>{item.body}</p>
+        {item.keys && (
+          <dl class="product-demo__keys">
+            {item.keys.map(([key, action]) => (
+              <div><dt>{action}</dt><dd><kbd>{key}</kbd></dd></div>
+            ))}
+          </dl>
+        )}
+      </div>
+      {item.image && <AppScreenshot screenshot={item.image} />}
+    </section>
+  ))}
+</div>
+
+<script>
+  for (const demo of document.querySelectorAll('[data-product-demo]')) {
+    if (!(demo instanceof HTMLElement) || demo.dataset.ready) continue;
+    const list = demo.querySelector<HTMLElement>('[role="tablist"]');
+    const tabs = Array.from(demo.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(demo.querySelectorAll<HTMLElement>('[data-product-panel]'));
+    if (!list || tabs.length === 0 || tabs.length !== panels.length) continue;
+
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, position) => {
+        tab.setAttribute('aria-selected', String(position === index));
+        tab.tabIndex = position === index ? 0 : -1;
+        panels[position].hidden = position !== index;
+      });
+      if (focus) tabs[index].focus();
+    };
+
+    for (const [index, tab] of tabs.entries()) {
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      panels[index].tabIndex = 0;
+      tab.addEventListener('click', () => select(index));
+      tab.addEventListener('keydown', (event) => {
+        const last = tabs.length - 1;
+        const next = {
+          ArrowRight: index === last ? 0 : index + 1,
+          ArrowLeft: index === 0 ? last : index - 1,
+          Home: 0,
+          End: last,
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        select(next, true);
+      });
+    }
+
+    const readFragment = () => {
+      const match = panels.findIndex((panel) => `#${panel.id}` === location.hash);
+      if (match >= 0) select(match);
+      return match;
+    };
+
+    const preferred = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+    if (readFragment() < 0) select(Math.max(preferred, 0));
+    window.addEventListener('hashchange', readFragment);
+    list.hidden = false;
+    demo.dataset.ready = 'true';
+  }
+</script>
+
+<style>
+  [hidden] { display: none !important; }
+  .product-demo__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-block: 0.375rem;
+    border-block: 1px solid var(--rule);
+  }
+  .product-demo__tabs button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 0.5rem 0.5rem;
+    min-height: 44px;
+    text-align: left;
+    text-underline-offset: 0.45em;
+  }
+  .product-demo__tabs button[aria-selected="true"] {
+    color: var(--ink);
+    text-decoration: underline 2px;
+  }
+  .product-demo__panel {
+    display: grid;
+    gap: 1.25rem 2rem;
+    align-items: start;
+    margin-bottom: 2rem;
+  }
+  .product-demo__copy { display: grid; gap: 0.75rem; }
+  .product-demo__copy h3 { font: 600 1.7rem/1.1 var(--product-serif); }
+  .product-demo__copy p { color: var(--muted); line-height: 1.55; }
+  .product-demo__keys { display: grid; gap: 0.5rem; }
+  .product-demo__keys div { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+  kbd {
+    display: inline-block;
+    font: inherit;
+    font-family: var(--product-mono);
+    font-size: 0.825rem;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.25rem;
+  }
+  @media (min-width: 62rem) {
+    .product-demo__panel { grid-template-columns: minmax(0, 1fr) minmax(0, 2.45fr); }
+    .product-demo[data-ready] { min-height: var(--demo-height, 35rem); }
+  }
+</style>

@@ -1,0 +1,14 @@
+{
+  "survey": "Surface Studies",
+  "batch": 7,
+  "conditions": {
+    "lighting": "diffuse",
+    "temperature": 21.4,
+    "operator": "studio"
+  },
+  "samples": [
+    { "id": "A-01", "finish": "matte", "repeat": false },
+    { "id": "A-02", "finish": "satin", "repeat": true },
+    { "id": "A-03", "finish": "matte", "repeat": true }
+  ]
+}

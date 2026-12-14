@@ -1,0 +1,9 @@
+[survey]
+name = "Coastal transect"
+sampling_interval = 15
+
+[stations.north_jetty]
+depth_m = 2
+
+[stations.outer_bank]
+depth_m = 12

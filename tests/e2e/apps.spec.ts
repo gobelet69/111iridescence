@@ -9,15 +9,15 @@ test('catalog lists only the two published apps and links to their technical pag
 });
 
 for (const app of [
-  { slug: 'iridescence-pdf-reader', name: 'Iridescence PDF Reader', repo: 'iridecence-pdf-reader', minimum: 14, chapters: ['workspaces', 'analysis'], screenshot: 'reader-workspace-light.png' },
-  { slug: 'quickpad', name: 'QuickPad', repo: 'quickpad', minimum: 13, chapters: ['inspectors', 'specifications'], screenshot: 'quickpad-json.png' },
+  { slug: 'iridescence-pdf-reader', name: 'Iridescence PDF Reader', repo: 'iridecence-pdf-reader', minimum: 14, chapters: ['workspaces', 'analysis'], headline: 'A workspace for everything you read.', screenshot: 'workspace-light.webp' },
+  { slug: 'quickpad', name: 'QuickPad', repo: 'quickpad', minimum: 13, chapters: ['inspectors', 'specifications'], headline: 'Plain text. More possibilities.', screenshot: 'json-light.webp' },
 ]) {
   test(`${app.name} shows its workflows and a real release fallback`, async ({ page }) => {
     await page.route('**/api/releases/**', (route) => route.fulfill({ json: { available: false } }));
     await page.goto(`/apps/${app.slug}`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(app.name);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(app.headline);
     for (const id of app.chapters) await expect(page.locator(`#${id}`)).toBeVisible();
-    await expect(page.getByRole('main').getByRole('img').first()).toHaveAttribute('src', `/apps/${app.slug}/${app.screenshot}`);
+    await expect(page.locator('.product-hero .app-shot img')).toHaveAttribute('src', `/apps/${app.slug}/product/${app.screenshot}`);
     await expect(page.getByText(`macOS ${app.minimum} or later`, { exact: true }).first()).toBeVisible();
     await expect(page.locator('[data-release-role="link"]')).toHaveAttribute('href', `https://github.com/gobelet69/${app.repo}/releases`);
   });

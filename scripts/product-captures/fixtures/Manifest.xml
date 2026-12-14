@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<survey name="Coastal transect">
+  <station code="north-jetty"><depth unit="m">2</depth></station>
+  <station code="outer-bank"><depth unit="m">12</depth></station>
+</survey>

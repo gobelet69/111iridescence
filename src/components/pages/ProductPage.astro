@@ -1,158 +1,244 @@
 ---
-import type { AppDefinition } from '../../data/apps';
+import type { AppDefinition, AppScreenshot as Screenshot } from '../../data/apps';
 import { alternateLocale, getRoute, type Locale } from '../../i18n';
-import { editorialCopy } from '../../i18n/editorial';
+import { productCopy } from '../../i18n/products';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AppIcon from '../apps/AppIcon.astro';
 import AppScreenshot from '../apps/AppScreenshot.astro';
+import ProductDemo from '../apps/ProductDemo.astro';
 import ProductJsonLd from '../apps/ProductJsonLd.astro';
 import ReleaseDownload from '../apps/ReleaseDownload.astro';
+import { productShots } from '../../data/product-shots';
 
 interface Props { app: AppDefinition; locale: Locale }
 const { app, locale } = Astro.props;
-const copy = editorialCopy(locale);
-const content = copy.apps[app.slug];
-const heroScreenshot = app.slug === 'quickpad'
-  ? app.screenshots.find(({ src }) => src.endsWith('/quickpad-json.png')) ?? app.primaryScreenshot
-  : app.primaryScreenshot;
-const specs = 'specTitle' in content ? [app.compatibility, app.architecture, content.fileHandling, content.operation] : [];
+const content = productCopy(locale, app.slug);
+const quickpad = app.slug === 'quickpad';
+const fr = locale === 'fr';
+const git = `https://github.com/${app.repository}`;
+const shots = productShots[app.slug];
+const socialImage = `/apps/${app.slug}/product/social-${locale}.jpg`;
+const title = quickpad
+  ? (fr ? 'QuickPad — Éditeur de texte et aperçus sur Mac' : 'QuickPad — Mac text editor and file previews')
+  : (fr ? 'Iridescence PDF Reader — Espace de travail PDF sur Mac' : 'Iridescence PDF Reader — PDF workspace for Mac');
+function screenshot(name: string, alt: string, wide = false): Screenshot | undefined {
+  const size = shots[name];
+  if (!size) return;
+  const [width, height] = size;
+  const base = `/apps/${app.slug}/product/${name}`;
+  return {
+    src: `${base}-light.webp`, small: `${base}-light-small.webp`, alt, width, height,
+    sizes: wide ? '(min-width: 80rem) 73rem, 94vw' : '(min-width: 62rem) 62vw, 94vw',
+    detailLinkLabel: fr ? 'Agrandir la capture' : 'View full-size screenshot',
+    dark: { src: `${base}-dark.webp`, small: `${base}-dark-small.webp`, width, height },
+  };
+}
+const hero = screenshot(quickpad ? 'json' : 'workspace', content.heroAlt, !quickpad);
+const workspaceImage = quickpad ? undefined : screenshot(
+  'single',
+  fr ? 'Reader en mode document unique dans le dossier Field Notes.' : 'Reader in single-document mode within the Field Notes workspace.',
+);
+const demo = content.demo.map((item) => ({...item, image: item.shot && item.alt ? screenshot(item.shot, item.alt) : undefined}));
+const navigation = [
+  ['#overview', fr ? 'Présentation' : 'Overview'],
+  ['#' + content.feature.id, quickpad ? 'Formats' : (fr ? 'Espace de travail' : 'Workspaces')],
+  ['#performance', fr ? 'Performances' : 'Performance'],
+  ['#specifications', 'Installation'],
+];
+const measurements = quickpad
+  ? [
+      ['292 ms', fr ? 'Ouverture de 1,5 Mio dans l’éditeur' : 'Open 1.5 MiB in the editor'],
+      ['545 ms', fr ? 'Insertion en fin de fichier et copie de récupération' : 'End-of-file edit and recovery write'],
+      ['1', fr ? 'Écriture de récupération à l’ouverture' : 'Recovery write on open'],
+    ]
+  : [
+      ['1,94 s', fr ? 'Construction de l’index' : 'Build the index'],
+      ['675 ms', fr ? 'Rechargement du cache' : 'Reload from cache'],
+      ['11 ms', fr ? 'Huit recherches avec résultats' : 'Eight searches with matches'],
+    ];
+if (!fr && !quickpad) measurements[0][0] = '1.94 s';
 ---
 
-<BaseLayout
-  title={app.name}
-  description={content.intro}
-  image={app.seo.image}
-  locale={locale}
-  appSlug={app.slug}
-  canonicalPath={getRoute(locale, 'product', app.slug)}
-  alternatePath={getRoute(alternateLocale(locale), 'product', app.slug)}
->
-  <ProductJsonLd app={app} locale={locale} description={content.intro} />
+<BaseLayout title={title} description={content.intro} image={socialImage} locale={locale}
+  appSlug={app.slug} canonicalPath={getRoute(locale, 'product', app.slug)}
+  alternatePath={getRoute(alternateLocale(locale), 'product', app.slug)}>
+  <ProductJsonLd app={app} locale={locale} description={content.intro} image={socialImage} />
 
-  <section id="overview" class="editorial section product-hero">
-    <div class="editorial-grid items-center">
-      <div class="flex flex-col items-start gap-gutter-md lg:col-span-5">
-        <div class="flex items-center gap-gutter-sm">
-          <AppIcon app={app} size="small" />
-          <h1 id={app.slug === 'quickpad' ? 'speed' : undefined} class="product-name">{app.name}</h1>
+  <div class:list={['product', quickpad && 'product--quickpad']}>
+    <section class="editorial product-hero" id="overview">
+      <div class="product-hero__copy">
+        <div class="product-hero__name"><AppIcon app={app} size="small" /><span>{app.name}</span></div>
+        <h1 id={quickpad ? 'speed' : undefined}>{content.headline}</h1>
+        <p class="product-lead">{content.intro}</p>
+        <div class="product-download" id="download">
+          <ReleaseDownload app={app} locale={locale} />
+          <p class="meta"><span>{app.compatibility}</span> <span aria-hidden="true">·</span> <span>{app.architecture}</span></p>
         </div>
-        <p class="product-promise">{content.promise}</p>
-        <p class="lead">{content.intro}</p>
-        <div id="download" class="product-download">
-          <ReleaseDownload app={app} locale={locale}>
-            <a class="text-link text-link--inline" href="#gallery">{content.action}<span aria-hidden="true">↓</span></a>
-          </ReleaseDownload>
-          <p class="meta flex flex-wrap gap-x-gutter-sm">
-            <span>{app.compatibility}</span><span aria-hidden="true">·</span><span>{app.architecture}</span>
-          </p>
-        </div>
+        <a class="text-link text-link--inline product-explore" href={`#${content.feature.id}`}>{content.explore}<span aria-hidden="true">↓</span></a>
       </div>
-      <div class="lg:col-span-7">
-        <AppScreenshot screenshot={heroScreenshot} eager />
-      </div>
-    </div>
-    <a class="product-proof text-link" href="#performance">
-      {content.proof}<span aria-hidden="true">↓</span>
-    </a>
-  </section>
-
-  <div class="editorial section" id="gallery">
-    {content.sections.map((section, index) => {
-      const screenshot = app.screenshots.find(({ src }) => src.endsWith('/' + section.image));
-      return (
-        <section id={section.id} class:list={['editorial-grid editorial-row product-story', index % 2 === 1 && 'product-story--mirrored']}>
-          <div class="product-story__copy">
-            <p class="eyebrow mb-gutter-xs">{section.label}</p>
-            <h2 class="font-headline text-headline-md">{section.title}</h2>
-            <p id={section.id === 'analysis' ? 'reading' : section.id === 'workspaces' ? 'command-palette' : undefined} class="lead mt-gutter-sm">{section.body}</p>
-          </div>
-          {screenshot && (
-            <div class="product-story__media" id={section.id === 'analysis' ? 'ocr' : undefined}>
-              <AppScreenshot screenshot={screenshot} />
-            </div>
-          )}
-        </section>
-      );
-    })}
-    <section id="performance" class="editorial-grid editorial-row">
-      <div class="lg:col-span-4">
-        <h2 class="font-headline text-headline-md">{content.performance.title}</h2>
-      </div>
-      <div class="lg:col-span-8">
-        <dl class="border-y rule">
-          {content.performance.metrics.map(({ label, result }) => (
-            <div class="flex flex-wrap items-baseline justify-between gap-gutter-sm py-gutter-md [&+div]:border-t rule">
-              <dt class="text-label-lg">{label}</dt>
-              <dd class="meta">{result}</dd>
-            </div>
-          ))}
-        </dl>
-        <p class="meta mt-gutter-md">{content.performance.note}</p>
-      </div>
+      {hero && <AppScreenshot screenshot={hero} eager class="product-hero__image" />}
     </section>
-    {'specTitle' in content && (
-      <section id="specifications" class="editorial-grid editorial-row">
-        <div class="lg:col-span-4">
-          <p class="eyebrow mb-gutter-xs">{content.specLabel}</p>
-          <h2 class="font-headline text-headline-md">{content.specTitle}</h2>
-        </div>
-        <dl id="integrity" class="border-y rule lg:col-span-8">
-          {copy.specs.map((label, index) => (
-            <div class="grid gap-gutter-sm py-gutter-md [&+div]:border-t rule sm:grid-cols-3">
-              <dt class="text-label-lg">{label}</dt>
-              <dd class="text-[var(--muted)] sm:col-span-2">{specs[index]}</dd>
+
+    <nav class="editorial product-nav" aria-label={fr ? 'Sur cette page' : 'On this page'}>
+      {navigation.map(([href, label]) => <a href={href}>{label}</a>)}
+    </nav>
+
+    <div class="editorial" id="gallery">
+      <section id={content.feature.id} class="product-section">
+        <header class="product-heading">
+          <h2>{content.feature.title}</h2>
+          <p class="product-lead">{content.feature.body}</p>
+        </header>
+        {quickpad && <ProductDemo id="formats" initial="markdown" label={content.demoTitle} items={demo} />}
+        {workspaceImage && (
+          <div class="workspace-proof">
+            <AppScreenshot screenshot={workspaceImage} />
+            <div>
+              <h3>{fr ? 'Reprenez Field Notes' : 'Pick up Field Notes'}</h3>
+              <p>{fr ? 'Le dossier reste visible pendant la lecture. Ouvrez un autre PDF depuis la liste ou affichez ses miniatures dans l’inspecteur.' : 'Keep the folder visible while you read. Open another PDF from the explorer or use the inspector to see its pages at a glance.'}</p>
             </div>
-          ))}
-        </dl>
+          </div>
+        )}
       </section>
-    )}
-    <div class="editorial-row border-t rule">
-      <a class="button button--primary" href="#download">
-        {copy.getForMac}<span class="sr-only"> {app.name}</span><span aria-hidden="true">↑</span>
-      </a>
+
+      {!quickpad && (
+        <section class="product-section">
+          <header class="product-heading"><h2>{content.demoTitle}</h2></header>
+          <ProductDemo id="reader-workflow" label={fr ? 'Parcourir les outils de Reader' : 'Explore the Reader tools'} items={demo} />
+        </section>
+      )}
+
+      {content.details.map((item, index) => {
+        const image = item.shot && item.alt ? screenshot(item.shot, item.alt) : undefined;
+        return (
+          <section id={item.id} class:list={['product-section', 'product-detail', index % 2 !== 0 && 'product-detail--reverse']}>
+            <div class="product-heading" id={item.id === 'analysis' ? 'reading' : undefined}>
+              <h2>{item.title}</h2>
+              <p class="product-lead">{item.body}</p>
+            </div>
+            {image && <AppScreenshot screenshot={image} />}
+          </section>
+        );
+      })}
+
+      <section id="performance" class="product-section product-engineering">
+        <header class="product-heading">
+          <h2>{content.engineering}</h2>
+          <p class="product-lead">{content.engineeringBody}</p>
+        </header>
+        <dl class="product-measurements">
+          {measurements.map(([value, name]) => <div><dt>{name}</dt><dd>{value}</dd></div>)}
+        </dl>
+        <details class="product-disclosure">
+          <summary>{fr ? 'Protocole des mesures' : 'Benchmark methodology'}</summary>
+          <p>{quickpad
+            ? (fr ? 'Banc AppKit sur Apple Silicon, 8 Go de RAM, QuickPad 1.2.2 et fichier Unicode synthétique de 1,5 Mio. L’ouverture inclut le chargement dans l’éditeur et la copie de récupération. L’insertion est la médiane de 12 opérations synchrones en fin de fichier et inclut la sauvegarde de récupération.' : 'AppKit harness on Apple Silicon with 8 GB of RAM, QuickPad 1.2.2 and a synthetic 1.5 MiB Unicode file. Opening includes ingestion into the editor and its recovery copy. The edit is the median of 12 synchronous inserts at the end of the document, including recovery persistence.')
+            : (fr ? 'Banc WorkspaceIndex de Reader 2.5.0, Apple Silicon et 8 Go de RAM. Un passage avec 2 900 PDF synthétiques et un cache isolé. Les durées portent sur le service d’indexation, hors affichage PDF. Huit recherches sans résultat ont pris 288 ms.' : 'Reader 2.5.0 WorkspaceIndex harness on Apple Silicon with 8 GB of RAM. One run with 2,900 synthetic PDFs and an isolated cache. Timings cover the index service outside PDF rendering. Eight searches with no matches took 288 ms.')}</p>
+        </details>
+      </section>
+
+      <section id="specifications" class="product-section product-detail product-install">
+        <header class="product-heading">
+          <h2>{fr ? 'Installer sur votre Mac.' : 'Install on your Mac.'}</h2>
+          <p class="product-lead">{app.compatibility} · {app.architecture}</p>
+          <a class="button button--primary" href="#download">{fr ? 'Aller au téléchargement' : 'Go to download'} <span aria-hidden="true">↑</span></a>
+        </header>
+        <div>
+          <ol>
+            <li>{fr ? 'Téléchargez et ouvrez le DMG de la dernière version publique.' : 'Download and open the DMG for the latest public release.'}</li>
+            <li>{fr ? 'Glissez l’application dans Applications, puis ouvrez-la depuis le Finder.' : 'Drag the app into Applications, then open it from Finder.'}</li>
+          </ol>
+          <p>{fr ? 'Les versions actuelles sont signées ad hoc et publiées sans notarisation Apple. macOS peut bloquer le premier lancement.' : 'The current releases are ad-hoc signed and distributed without Apple notarisation. macOS may block the first launch.'}</p>
+          <ul class="product-links">
+            <li><a href={`${git}/releases/latest`}>{fr ? 'Notes de version et fichier SHA256SUMS.txt' : 'Release notes and SHA256SUMS.txt'}</a></li>
+            <li><a href={git}>{fr ? 'Code source sur GitHub' : 'Source on GitHub'}</a></li>
+            <li><a href={`${git}/blob/main/LICENSE`}>{fr ? 'Licence MIT' : 'MIT licence'}</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="product-section product-faq">
+        <h2>{fr ? 'Questions fréquentes' : 'Common questions'}</h2>
+        <div>
+          {content.questions.map(([question, answer]) => <details class="product-disclosure"><summary>{question}</summary><p>{answer}</p></details>)}
+        </div>
+      </section>
     </div>
   </div>
 </BaseLayout>
 
-
 <style>
-  .product-name {
-    @apply font-body;
-    font-size: 1.125rem;
-    font-weight: 650;
-    line-height: 1.35;
+  .product {
+    --product-serif: 'Crimson Pro', Georgia, serif;
+    --product-mono: 'PT Mono', monospace;
   }
-
-  .product-promise {
-    @apply font-display text-balance;
-    font-size: clamp(2.75rem, 5vw, 4.5rem);
-    line-height: 1.02;
+  .product-hero { padding-block: clamp(2.5rem, 6vw, 5rem) 2rem; }
+  .product-hero__copy { display: grid; gap: 0.75rem; justify-items: start; max-width: 49rem; }
+  .product-hero__name { display: flex; gap: 0.65rem; align-items: center; font-weight: 700; }
+  .product-hero h1 {
+    font: 550 clamp(2.7rem, 6.2vw, 6rem)/0.94 var(--product-serif);
     letter-spacing: -0.035em;
+    text-wrap: balance;
   }
-
-  .product-download {
-    @apply flex flex-col gap-gutter-sm;
+  .product-hero__copy .product-lead { max-width: 54ch; }
+  .product-hero__name :global(.app-icon) { width: 48px; height: 48px; }
+  .product-download { margin-top: 0.5rem; }
+  .product-download :global(.release-download) {
+    display: grid;
+    grid-template-rows: auto minmax(1rem, auto) minmax(1.5rem, auto);
+    justify-items: start;
+    align-items: start;
+    gap: 0.25rem;
   }
-
-  .product-proof {
-    @apply mt-gutter-lg w-full border-y py-gutter-xs;
-    border-color: var(--rule);
+  .product-download :global(.release-notes),
+  .product-download :global([data-release-role="status"]) { grid-row: 3; }
+  .product-download :global([data-release-role="retry"]) { grid-row: 4; }
+  .product-explore { min-height: 2rem; }
+  .product-lead { color: var(--muted); line-height: 1.55; font-size: clamp(1.05rem, 1.6vw, 1.22rem); }
+  .product-hero__copy + :global(.product-hero__image) { margin-top: clamp(1.5rem, 4vw, 2.75rem); }
+  .product :global(.app-shot img) { width: 100%; height: auto; }
+  .product :global(.app-shot) { min-width: 0; }
+  .product--quickpad {
+    --product-serif: 'PT Sans', system-ui, sans-serif;
+    --demo-height: 33rem;
   }
-
-  @screen lg {
-    .product-story__copy {
-      grid-column: 1 / span 4;
-      grid-row: 1;
-    }
-    .product-story__media {
-      grid-column: 5 / -1;
-      grid-row: 1;
-    }
-    .product-story--mirrored .product-story__copy {
-      grid-column: 9 / -1;
-    }
-    .product-story--mirrored .product-story__media {
-      grid-column: 1 / span 8;
-    }
+  .product--quickpad .product-hero h1 { font-weight: 700; font-size: clamp(2.6rem, 4.65vw, 4.45rem); text-wrap: initial; }
+  .product-nav { display: flex; flex-wrap: wrap; gap: 0 1.4rem; border-block: 1px solid var(--rule); }
+  .product-nav a { display: inline-flex; min-height: 44px; align-items: center; color: var(--muted); text-underline-offset: 0.25em; }
+  .product-nav a:is(:hover, :focus-visible) { text-decoration: underline; }
+  .product-section { padding-block: clamp(2.75rem, 6vw, 5rem); border-bottom: 1px solid var(--rule); }
+  .product-heading { display: grid; justify-items: start; gap: 0.85rem; max-width: 52rem; }
+  .product-heading h2, .product-faq h2 {
+    font: 560 clamp(2.05rem, 4vw, 3.65rem)/1.01 var(--product-serif);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .product-heading + :global(.product-demo), .product-heading + .workspace-proof { margin-top: 1.75rem; }
+  .workspace-proof, .product-detail, .product-faq { display: grid; gap: 1.5rem clamp(1.75rem, 4vw, 4rem); align-items: start; }
+  .workspace-proof > div { max-width: 34ch; padding-block: 0.5rem; }
+  .workspace-proof h3 { font: 600 1.6rem/1.1 var(--product-serif); margin-bottom: 0.5rem; }
+  .workspace-proof p, .product-install li, .product-install p, .product-disclosure p { color: var(--muted); }
+  .product-measurements { display: grid; gap: 1rem; margin-block: 1.75rem 1rem; }
+  .product-measurements div { display: flex; flex-direction: column-reverse; gap: 0.5rem; border-top: 1px solid var(--rule); padding-top: 0.9rem; }
+  .product-measurements dd { font: 400 clamp(1.5rem, 4vw, 2.75rem)/1 var(--product-mono); }
+  .product-disclosure { border-bottom: 1px solid var(--rule); padding-block: 0.8rem; }
+  .product-disclosure summary { cursor: pointer; }
+  .product-disclosure p { max-width: 70ch; margin-top: 0.6rem; }
+  .product-install ol { list-style: decimal; padding-inline-start: 1.35rem; margin-bottom: 1rem; }
+  .product-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 1rem; }
+  .product-links a { text-decoration: underline; text-underline-offset: 0.2em; }
+  .product-faq { border-bottom: 0; }
+  @media (min-width: 36rem) {
+    .product-measurements { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 62rem) {
+    .product--quickpad .product-hero { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr); gap: 2.4rem; align-items: center; }
+    .product--quickpad .product-hero__copy + :global(.product-hero__image) { margin-top: 0; }
+    .workspace-proof { grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr); align-items: center; }
+    .product-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); align-items: center; }
+    .product-detail--reverse { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+    .product-detail--reverse > .product-heading { grid-column: 2; grid-row: 1; }
+    .product-detail--reverse > :global(.app-shot) { grid-column: 1; grid-row: 1; }
+    .product-faq { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); }
   }
 </style>
